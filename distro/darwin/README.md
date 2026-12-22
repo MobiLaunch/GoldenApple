@@ -1,0 +1,109 @@
+# CitronOS Darwin Edition
+
+CitronOS stays CitronOS. This is a Darwin-based edition of **CitronOS 4.0 Club Soda**, not a replacement for the existing Arch edition and not a macOS theme pack.
+
+The goal is to carry Citron's own design system, applications, services, and first-run experience onto a redistributable Darwin foundation. The existing Linux edition remains intact; this work is isolated under `distro/darwin/` and on the `darwin/citronos` branch.
+
+## Status
+
+**Bootstrap stage — not yet a bootable CitronOS image.**
+
+- [x] Preserve the complete CitronOS source tree as the porting baseline.
+- [x] Add a first AppKit theme using documented PureDarwin theme keys.
+- [x] Add a safe user/system theme installer that validates the plist and backs up an existing theme.
+- [ ] Boot the upstream PureDarwin image in QEMU and record the baseline.
+- [ ] Verify the theme against the actual 2026.12.1 desktop.
+- [ ] Add a Darwin service/platform adapter layer.
+- [ ] Port the shell and first-party applications incrementally.
+- [ ] Produce a reproducible CitronOS Darwin image and installer.
+
+Nothing in this directory claims that the image, hardware support, or application ports are complete.
+
+## Foundation
+
+The initial target is the **x86_64 PureDarwin 2026.12.1 Wayland image**.
+
+- Upstream release: [PureDarwin v2026.12.1](https://github.com/PureDarwin/PureDarwin/releases/tag/v2026.12.1)
+- Release notes: [2026.12 / 2026.12.1](https://puredarwin.org/handbook/release-notes/2026.12.html)
+- Build guide: [PureDarwin Building](https://puredarwin.org/handbook/building.html)
+- VM guide: [PureDarwin Getting Started](https://puredarwin.org/handbook/getting-started.html)
+- Theme contract: [PureDarwin Themes](https://puredarwin.org/handbook/user-guide/theming.html)
+
+PureDarwin 2026.12.1 is based on Darwin 25.5.0. It is an experimental developer-oriented system, not a safe daily-driver replacement. Keep test data disposable and do not use it as the only copy of important data.
+
+### Why PureDarwin
+
+We want the open Darwin core without depending on Apple's proprietary macOS installer, private frameworks, or assets. PureDarwin builds Darwin from open-source releases and supplies its own drivers, frameworks, desktop, and bootable image pipeline. CitronOS will add its own work on top and keep all required third-party notices and source offers.
+
+### First upstream build
+
+On a Linux build host:
+
+1. Install Nix and enable the `nix-command` and `flakes` experimental features.
+2. Reserve at least 60 GB for a full image build.
+3. Clone and build the upstream desktop image:
+
+```sh
+git clone https://github.com/PureDarwin/PureDarwin
+cd PureDarwin
+git checkout v2026.12.1
+nix build .#image-wayland
+```
+
+For a VM, follow the upstream Getting Started guide and use its QEMU runner. A KVM-capable x86_64 host with `/dev/kvm` is recommended; without KVM, desktop boot can be very slow. For a prebuilt image, download the x86_64 `wayland` asset from the release page, verify the signed `SHA256SUMS` and image checksum using the upstream instructions, unpack it with `zstd`, and boot a disposable copy.
+
+Do not skip signature or checksum verification. Do not write the test image to a physical disk until the VM baseline is understood.
+
+## CitronOS integration rules
+
+1. **Keep the existing edition safe.** No Darwin work should change `distro/archiso/`, the existing Arch package set, or the Linux install path unless a shared source change is demonstrably platform-neutral.
+2. **Preserve Citron's identity.** Keep the CitronOS name, Club Soda release identity, original artwork, product decisions, and design language. Darwin is a platform edition, not a rebrand.
+3. **Keep one design source.** `design/tokens.json` remains the design intent. Add Darwin output to the token build only after verifying the mapping; do not hand-maintain a divergent palette.
+4. **Use native platform services.** Darwin integration must not assume systemd, D-Bus, NetworkManager, udisks, pacman, AUR, Hyprland, or Linux-specific filesystem conventions.
+5. **Do not assume the Linux shell is portable.** Quickshell, Hyprland, and HyprGlass are Linux-oriented. PureDarwin currently ships the Argon desktop on its `neuswc` Wayland compositor. Start by theming and testing that stack; replace or extend the shell only through a verified compatibility path.
+6. **Port frontends separately from backends.** QML components and interaction design are valuable source material, but Qt/Qt Quick availability and the required modules must be proven on the target before they become a dependency.
+7. **Use only verified AppKit theme keys.** PureDarwin's theme engine is new and partial. Unknown keys are ignored. Keep experimental visuals behind tested changes and retain accessible contrast.
+8. **Keep the system recoverable.** Every installer or updater must preserve a rollback path and must never overwrite the only known-good boot image.
+
+## Initial visual target
+
+The first theme carries forward Citron's existing design decisions:
+
+- SF-inspired, compact typography hierarchy, with Inter as the initial documented AppKit font fallback.
+- Apple-style blue accent, matching the current Citron token palette.
+- 22 pt window corners, 26 pt Dock corners, 14 pt menu surfaces.
+- Restrained translucent menu bar and Dock surfaces, fine borders, soft shadows, and brief state transitions.
+- Light and dark appearance values.
+- Readability and native accessibility behavior take priority over decorative blur.
+
+PureDarwin's theme engine can style AppKit windows and controls, the menu bar, Dock, Finder, fonts, colors, radii, fills, gradients, shadows, opacity, and state transitions. It does not automatically skin every application: upstream notes that some applications draw parts of their UI with fixed colors, and the feature is still incomplete. Treat this as a first native skin, not the final Liquid Glass shell.
+
+### Install the bootstrap theme
+
+From the repository root on a booted PureDarwin system:
+
+```sh
+./distro/darwin/install-theme.sh --user
+```
+
+For a machine-wide theme:
+
+```sh
+sudo ./distro/darwin/install-theme.sh --system
+```
+
+The installer checks `Info.plist`, installs to `~/Library/Themes/Default.theme` by default (or `/Library/Themes/Default.theme` with `--system`), and backs up an existing theme before replacing it. Log out and back in so the menu bar, Dock, and Finder reload the theme.
+
+To restore the previous user-level appearance, remove `~/Library/Themes/Default.theme`; the backup is retained beside it with a `.backup-<timestamp>` suffix.
+
+## Porting order
+
+1. **Baseline and hardware:** boot PureDarwin in QEMU; record display, input, storage, network, audio, shutdown, and sleep behavior.
+2. **Visual foundation:** validate the theme, then map Citron's tokens and original icons to the native theme and desktop.
+3. **System integration:** design launchd-managed services and native adapters for notifications, networking, storage, power, audio, accounts, and updates.
+4. **Desktop experience:** evolve the native desktop into CitronOS while preserving the stable compositor and session boundary.
+5. **Applications:** port a small first-party set first (Settings, Files, Terminal, Calculator), then bring over the rest based on API availability.
+6. **Distribution:** build a reproducible image, first-run setup, installer, updater, recovery path, and release checks.
+7. **Hardware:** test real hardware only after the VM image is repeatable. Intel UHD 46B3 / Alder Lake graphics acceleration is not assumed and must be verified independently.
+
+See [PORTING-MATRIX.md](PORTING-MATRIX.md) for the initial source-to-platform inventory.
