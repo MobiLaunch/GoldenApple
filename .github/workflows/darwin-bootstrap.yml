@@ -1,0 +1,31 @@
+name: Darwin bootstrap checks
+
+on:
+  push:
+    branches:
+      - "darwin/**"
+    paths:
+      - "distro/darwin/**"
+      - ".github/workflows/darwin-bootstrap.yml"
+  pull_request:
+    paths:
+      - "distro/darwin/**"
+      - ".github/workflows/darwin-bootstrap.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  theme-contract:
+    name: Validate Darwin theme and installer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Check installer shell syntax
+        run: bash -n distro/darwin/install-theme.sh
+
+      - name: Validate plist against documented PureDarwin theme keys
+        run: python3 -I distro/darwin/tests/validate-theme.py
