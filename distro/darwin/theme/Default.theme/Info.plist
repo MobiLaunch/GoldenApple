@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>metrics</key>
+  <dict>
+    <key>windowTitleBarHeight</key>
+    <real>30</real>
+    <key>windowUnifiedTitleBarHeight</key>
+    <real>52</real>
+    <key>windowCompactTitleBarHeight</key>
+    <real>38</real>
+    <key>windowCornerRadius</key>
+    <real>22</real>
+    <key>sheetCornerRadius</key>
+    <real>16</real>
+    <key>windowControlDiameter</key>
+    <real>12</real>
+    <key>windowControlSpacing</key>
+    <real>8</real>
+    <key>windowControlInset</key>
+    <real>9</real>
+    <key>windowTitleFontSize</key>
+    <real>13</real>
+    <key>windowBlur</key>
+    <real>24</real>
+    <key>toolbarExpandedHeight</key>
+    <real>28</real>
+    <key>toolbarPreferenceHeight</key>
+    <real>52</real>
+    <key>pushButtonCornerRadius</key>
+    <real>10</real>
+    <key>menuRowHeight</key>
+    <real>30</real>
+    <key>progressBarHeight</key>
+    <real>5</real>
+  </dict>
+
+  <key>colors</key>
+  <dict>
+    <key>titleBar</key>
+    <dict>
+      <key>light</key><string>0.96 0.97 0.98 0.88</string>
+      <key>dark</key><string>0.10 0.11 0.14 0.90</string>
+    </dict>
+    <key>titleText</key>
+    <dict>
+      <key>light</key><string>0.08 0.09 0.11 1</string>
+      <key>dark</key><string>0.95 0.96 0.98 1</string>
+    </dict>
+    <key>titleTextInactive</key>
+    <dict>
+      <key>light</key><string>0.38 0.40 0.44 1</string>
+      <key>dark</key><string>0.63 0.65 0.70 1</string>
+    </dict>
+    <key>separator</key>
+    <dict>
+      <key>light</key><string>0 0 0 0.09</string>
+      <key>dark</key><string>1 1 1 0.10</string>
+    </dict>
+    <key>sheetBorder</key>
+    <dict>
+      <key>light</key><string>0 0 0 0.12</string>
+      <key>dark</key><string>1 1 1 0.12</string>
+    </dict>
+    <key>accent</key>
+    <dict>
+      <key>light</key><string>0 0.478 1 1</string>
+      <key>dark</key><string>0.039 0.518 1 1</string>
+    </dict>
+    <key>accentInactive</key>
+    <dict>
+      <key>light</key><string>0.40 0.61 0.86 1</string>
+      <key>dark</key><string>0.31 0.48 0.72 1</string>
+    </dict>
+    <key>sidebarBackground</key>
+    <dict>
+      <key>light</key><string>0.965 0.965 0.973 0.88</string>
+      <key>dark</key><string>0.165 0.157 0.180 0.91</string>
+    </dict>
+    <key>boxTitle</key>
+    <dict>
+      <key>light</key><string>0.24 0.25 0.28 1</string>
+      <key>dark</key><string>0.86 0.87 0.90 1</string>
+    </dict>
+    <key>desktopLabel</key>
+    <string>1 1 1 1</string>
+    <key>toolTipBackground</key>
+    <dict>
+      <key>light</key><string>0.97 0.98 1 0.98</string>
+      <key>dark</key><string>0.12 0.13 0.16 0.98</string>
+    </dict>
+    <key>toolTipText</key>
+    <dict>
+      <key>light</key><string>0.08 0.09 0.11 1</string>
+      <key>dark</key><string>0.95 0.96 0.98 1</string>
+    </dict>
+    <key>windowBackgroundColor</key>
+    <dict>
+      <key>light</key><string>1 1 1 1</string>
+      <key>dark</key><string>0.118 0.118 0.125 1</string>
+    </dict>
+    <key>controlBackgroundColor</key>
+    <dict>
+      <key>light</key><string>0.95 0.95 0.97 1</string>
+      <key>dark</key><string>0.165 0.165 0.18 1</string>
+    </dict>
+    <key>textBackgroundColor</key>
+    <dict>
+      <key>light</key><string>1 1 1 1</string>
+      <key>dark</key><string>0.10 0.10 0.11 1</string>
+    </dict>
+    <key>textColor</key>
+    <dict>
+      <key>light</key><string>0.08 0.09 0.11 1</string>
+      <key>dark</key><string>0.95 0.96 0.98 1</string>
+    </dict>
+    <key>labelColor</key>
+    <dict>
+      <key>light</key><string>0.08 0.09 0.11 1</string>
+      <key>dark</key><string>0.95 0.96 0.98 1</string>
+    </dict>
+    <key>secondaryLabelColor</key>
+    <dict>
+      <key>light</key><string>0.36 0.38 0.42 1</string>
+      <key>dark</key><string>0.68 0.69 0.73 1</string>
+    </dict>
+    <key>controlTextColor</key>
+    <dict>
+      <key>light</key><string>0.08 0.09 0.11 1</string>
+      <key>dark</key><string>0.95 0.96 0.98 1</string>
+    </dict>
+  </dict>
+
+  <key>fonts</key>
+  <dict>
+    <key>system</key><string>Inter-Regular</string>
+    <key>systemBold</key><string>Inter-Bold</string>
+    <key>menu</key><string>Inter-Regular</string>
+    <key>boxTitle</key><string>Inter-SemiBold</string>
+  </dict>
+
+  <key>systemMenuBarBackground</key>
+  <dict>
+    <key>type</key><string>fill</string>
+    <key>color</key>
+    <dict>
+      <key>light</key><string>0.96 0.97 0.985 0.78</string>
+      <key>dark</key><string>0.08 0.09 0.12 0.78</string>
+    </dict>
+    <key>border</key><string>1 1 1 0.12</string>
+  </dict>
+
+  <key>dockBackground</key>
+  <dict>
+    <key>type</key><string>fill</string>
+    <key>color</key>
+    <dict>
+      <key>light</key><string>0.96 0.97 0.99 0.78</string>
+      <key>dark</key><string>0.09 0.10 0.13 0.82</string>
+    </dict>
+    <key>border</key><string>1 1 1 0.18</string>
+    <key>radius</key><real>26</real>
+  </dict>
+
+  <key>effects</key>
+  <dict>
+    <key>systemMenuBarItemSelected</key>
+    <dict>
+      <key>fill</key><string>@accent</string>
+      <key>radius</key><real>8</real>
+      <key>opacity</key><real>0.16</real>
+      <key>transition</key>
+      <dict>
+        <key>duration</key><real>0.14</real>
+        <key>curve</key><string>easeOut</string>
+      </dict>
+    </dict>
+    <key>menuBarPanel</key>
+    <dict>
+      <key>fill</key>
+      <dict>
+        <key>light</key><string>0.98 0.985 1 0.96</string>
+        <key>dark</key><string>0.10 0.11 0.14 0.96</string>
+      </dict>
+      <key>radius</key><real>14</real>
+      <key>border</key>
+      <dict>
+        <key>color</key><string>1 1 1 0.20</string>
+        <key>width</key><real>1</real>
+      </dict>
+      <key>shadow</key>
+      <dict>
+        <key>color</key><string>0 0 0 0.22</string>
+        <key>blur</key><real>20</real>
+        <key>offset</key><array><real>0</real><real>8</real></array>
+      </dict>
+      <key>transition</key>
+      <dict>
+        <key>duration</key><real>0.16</real>
+        <key>curve</key><string>easeOut</string>
+      </dict>
+    </dict>
+    <key>menuBarPanelSelection</key>
+    <dict>
+      <key>fill</key><string>@accent</string>
+      <key>radius</key><real>8</real>
+      <key>opacity</key><real>0.18</real>
+    </dict>
+    <key>dockIndicator</key>
+    <dict>
+      <key>fill</key><string>@accent</string>
+      <key>radius</key><real>3</real>
+    </dict>
+    <key>dockLabel</key>
+    <dict>
+      <key>fill</key>
+      <dict>
+        <key>light</key><string>0.97 0.98 1 0.96</string>
+        <key>dark</key><string>0.10 0.11 0.14 0.96</string>
+      </dict>
+      <key>radius</key><real>8</real>
+      <key>shadow</key>
+      <dict>
+        <key>color</key><string>0 0 0 0.18</string>
+        <key>blur</key><real>10</real>
+        <key>offset</key><array><real>0</real><real>4</real></array>
+      </dict>
+    </dict>
+    <key>finderToolbar</key>
+    <dict>
+      <key>fill</key>
+      <dict>
+        <key>light</key><string>0.96 0.97 0.99 0.82</string>
+        <key>dark</key><string>0.12 0.13 0.16 0.84</string>
+      </dict>
+      <key>border</key>
+      <dict>
+        <key>color</key><string>1 1 1 0.12</string>
+        <key>width</key><real>1</real>
+      </dict>
+    </dict>
+    <key>sidebarSelection</key>
+    <dict>
+      <key>fill</key><string>@accent</string>
+      <key>radius</key><real>8</real>
+      <key>opacity</key><real>0.16</real>
+    </dict>
+    <key>tableSelection</key>
+    <dict>
+      <key>fill</key><string>@accent</string>
+      <key>radius</key><real>6</real>
+      <key>opacity</key><real>0.18</real>
+    </dict>
+    <key>pushButton</key>
+    <dict>
+      <key>fill</key>
+      <dict>
+        <key>light</key><string>0.93 0.94 0.96 1</string>
+        <key>dark</key><string>0.22 0.23 0.26 1</string>
+      </dict>
+      <key>border</key>
+      <dict>
+        <key>color</key><string>0 0 0 0.10</string>
+        <key>width</key><real>1</real>
+      </dict>
+      <key>radius</key><real>10</real>
+      <key>transition</key>
+      <dict>
+        <key>duration</key><real>0.12</real>
+        <key>curve</key><string>easeOut</string>
+      </dict>
+    </dict>
+    <key>pushButton.pressed</key>
+    <dict>
+      <key>fill</key>
+      <dict>
+        <key>light</key><string>0.86 0.88 0.91 1</string>
+        <key>dark</key><string>0.16 0.17 0.20 1</string>
+      </dict>
+      <key>radius</key><real>10</real>
+    </dict>
+    <key>pushButton.default</key>
+    <dict>
+      <key>fill</key><string>@accent</string>
+      <key>radius</key><real>10</real>
+      <key>shadow</key>
+      <dict>
+        <key>color</key><string>0.04 0.25 0.62 0.22</string>
+        <key>blur</key><real>9</real>
+        <key>offset</key><array><real>0</real><real>3</real></array>
+      </dict>
+    </dict>
+  </dict>
+</dict>
+</plist>
