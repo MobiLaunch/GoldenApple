@@ -1,0 +1,87 @@
+# CitronOS Darwin Porting Matrix
+
+This is the initial engineering map from the current CitronOS 4.0 Club Soda source tree to a PureDarwin-based edition. It is deliberately conservative: a component is not considered portable merely because it is written in QML, Python, JavaScript, or shell.
+
+## Platform baseline
+
+| Area | Current CitronOS edition | Darwin edition direction | Status |
+|---|---|---|---|
+| Kernel and userland | Arch Linux | PureDarwin / XNU | Upstream base selected; VM baseline pending |
+| Display session | Hyprland + Quickshell | PureDarwin Argon desktop on `neuswc` | Verify upstream first |
+| Desktop UI | QML / Quickshell | Native AppKit/Argon integration first; evaluate Qt only after a real build | Unverified |
+| Window effects | HyprGlass + Hyprland | Supported AppKit theme effects and compositor capabilities | Partial; no assumed one-to-one mapping |
+| System services | systemd user services and Linux daemons | launchd jobs and Darwin-native services | Port required |
+| IPC and settings | D-Bus, GSettings, Linux desktop portals | XPC / CoreFoundation / native preferences where available | Port required |
+| Networking | NetworkManager / `nmcli` | Darwin network interfaces and available native frameworks | Port required |
+| Bluetooth | BlueZ and Linux helpers | IOKit / available Bluetooth framework or driver support | Port required |
+| Storage | udisks, Linux block devices, pacman | Darwin disk and filesystem APIs supplied by the base | Port required |
+| Audio | PipeWire / WirePlumber | Verify PureDarwin audio stack and available APIs | Port required |
+| Packaging | pacman, AUR, Flatpak | New package format and signed image/update pipeline | Design required |
+| Login and setup | SDDM, systemd, account helper | PureDarwin login flow plus Citron first-run assistant | Port required |
+| Boot and image | Archiso | PureDarwin Nix image pipeline, then Citron overlay | Design required |
+
+## Reuse candidates
+
+| Existing source | What can carry forward | What must change |
+|---|---|---|
+| `design/tokens.json` and token documentation | Design intent, type scale, spacing, radii, color roles, motion curves | Add a Darwin-specific output only for keys the native toolkit actually supports |
+| `icons/GoldenGate/` | Original Citron app artwork and symbolic concepts | Convert to AppKit-supported PNG/ICNS artwork and map bundle identifiers/file types |
+| `apps/lib/` | Component behavior, interaction patterns, layout rules, names, and visual references | QML runtime and Qt module availability must be proven; otherwise implement native AppKit controls |
+| `apps/*.qml` | Product behavior, screen hierarchy, labels, interaction flows | Replace Linux-only imports and connect to Darwin service adapters |
+| `apps/*/helper.py` and Python modules | Platform-neutral algorithms, parsing, formatting, data models | Remove Linux-only subprocesses, paths, D-Bus, systemd, pacman, and package-manager assumptions |
+| `apps/intelligence/` | Citron Intelligence identity, conversation UX, writing workflows, provider abstraction | Rebuild microphone, speech, privacy, key storage, and background-service integration for Darwin |
+| `apps/lcode/` | Editor UX, project model, visual designer, templates, code library | Replace Linux build tools, packaging, debugger and simulator adapters with target-verified toolchains |
+| `themes/` and wallpapers | Artwork, palette intent, sound design, branding | Replace SDDM, Plymouth, keyd and Linux fontconfig integration with supported Darwin equivalents |
+| `distro/archiso/` | Product requirements and installer flow | Do not reuse its ArchISO scripts or package lists; create a separate Darwin image builder |
+
+## Explicitly Linux-specific
+
+These are not Darwin dependencies and must not silently leak into the new edition:
+
+- Hyprland, HyprGlass, Quickshell's Linux-specific system integrations.
+- systemd user/system units, `systemctl`, journald assumptions.
+- D-Bus services and Linux desktop portals unless a compatible implementation is verified.
+- NetworkManager and `nmcli`.
+- udisks and Linux block-device assumptions.
+- pacman, AUR, Arch repositories, and Flatpak integration as currently implemented.
+- BlueZ, PipeWire/WirePlumber, keyd, SDDM and Plymouth integration.
+- Linux-specific paths such as `/etc/skel`, `/usr/share`, `/usr/lib/systemd`, and `~/.config/hypr`.
+
+Do not replace these with guessed command names. Each platform adapter needs a documented API or a tested system utility.
+
+## Native integration seams
+
+Create adapters rather than scattering platform checks across application code:
+
+- **Session:** login, session start/stop, autostart, logout, restart and shutdown.
+- **Preferences:** appearance, accessibility, keyboard, display, date/time and language.
+- **Network:** interface discovery, Wi-Fi scan/join, status, DNS and proxy settings.
+- **Devices:** Bluetooth, audio devices, displays, cameras, battery and power.
+- **Storage:** volumes, mount/eject, free space, permissions, file operations and trash.
+- **Notifications:** delivery, actions, focus modes and notification history.
+- **Accounts and security:** local users, credential storage, permissions and privileged helpers.
+- **Software:** catalog, package install/remove, update checks, signing and rollback.
+- **Diagnostics:** logs, crash reports, health checks and support bundles.
+
+All adapters should expose stable contracts to UI code and be tested independently of the visual layer.
+
+## First port candidates
+
+The first app set should prove the application and service architecture before the larger suite is attempted.
+
+1. **Settings:** About, Appearance, Accessibility, Date & Time, Displays, Network, Sound, Storage and Software Update. Only expose a pane when its backing service works.
+2. **Files:** browsing, search, copy/move, rename, trash, volume mounting and Quick Look integration.
+3. **Terminal:** shell launch, profiles, font and key behavior, with no Linux-only assumptions.
+4. **Calculator:** mostly platform-neutral and a good UI/token validation target.
+5. **Citron Intelligence:** after secure credential storage, permissions and audio paths are proven.
+
+## Acceptance gates
+
+A port is not complete until it has:
+
+- A source-backed platform API or documented upstream dependency.
+- A clean install test and a rollback/uninstall path.
+- Light and dark appearance coverage, keyboard navigation, focus visibility, and reduced-motion behavior where applicable.
+- A smoke test on the VM image.
+- Logs that make failures diagnosable without leaking secrets.
+- No references to Linux services in its Darwin runtime path.
