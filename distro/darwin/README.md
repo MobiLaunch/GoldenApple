@@ -83,13 +83,13 @@ PureDarwin's theme engine can style AppKit windows and controls, the menu bar, D
 From the repository root on a booted PureDarwin system:
 
 ```sh
-./distro/darwin/install-theme.sh --user
+bash distro/darwin/install-theme.sh --user
 ```
 
 For a machine-wide theme:
 
 ```sh
-sudo ./distro/darwin/install-theme.sh --system
+sudo bash distro/darwin/install-theme.sh --system
 ```
 
 The installer checks `Info.plist`, installs to `~/Library/Themes/Default.theme` by default (or `/Library/Themes/Default.theme` with `--system`), and backs up an existing theme before replacing it. Log out and back in so the menu bar, Dock, and Finder reload the theme.
