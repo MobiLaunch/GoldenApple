@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - distro/**
+      - '!distro/darwin/**'            # Darwin edition has its own base and checks
       - '!distro/archiso/boot-test.sh'   # re-test an existing ISO with the Boot test workflow instead
       - scripts/install.sh
       - scripts/stage.sh                 # the image is an install of CitronOS's packages
@@ -18,7 +19,7 @@ on:
       - themes/**
       - icons/GoldenGate/**              # the icon theme and GTK theme are installed into the image
       - design/dist/**
-      - .github/workflows/iso.yml
+      # Workflow-only edits do not require rebuilding the Arch image; use workflow_dispatch.
 
 concurrency:
   group: iso-${{ github.ref }}
