@@ -35,7 +35,11 @@ class DockPatcherTests(unittest.TestCase):
                 '    }\n'
                 '    if (!installed)\n'
                 '        return nil;\n'
-                '                               @"/Applications/Image Viewer.app", @"/Applications/Utilities/Screenshot.app", @"/Applications/Utilities/Disks.app" ])',
+                '                               @"/Applications/Image Viewer.app", @"/Applications/Utilities/Screenshot.app", @"/Applications/Utilities/Disks.app" ])'
+                '@interface DockController : NSObject <DockBarDelegate> {\n'
+                '    int _prefsToken;\n}\n- (void)reopenProcess:(pid_t)pid;\n@end'
+                '@implementation DockController\n'
+                '- (void)showItemInFinder:(NSMenuItem *)sender\n{\n',
                 encoding="utf-8",
             )
             strings = strings_dir / "Localizable.strings"
@@ -48,12 +52,17 @@ class DockPatcherTests(unittest.TestCase):
             ):
                 self.assertEqual(patcher.main(), 0)
             updated = main.read_text(encoding="utf-8")
-            self.assertIn('NSLocalizedString(@"Applications", @""), @"applications", @"/Applications"', updated)
+            self.assertIn('NSLocalizedString(@"Launchpad", @""), @"applications", @"/Applications"', updated)
             self.assertIn('@"CitronApplications" retain', updated)
-            self.assertIn('openFile:item->path withApplication:', updated)
+            self.assertIn('[self toggleLaunchpad];', updated)
             self.assertIn('menuItem(menu, NSLocalizedString(@"Open", @""), @selector(openItem:)', updated)
+            self.assertIn("CitronLaunchpadGrid", updated)
+            self.assertIn("Search apps", updated)
+            self.assertIn("launchApplicationAtPath:", updated)
+            self.assertIn("showApplicationsInFinder:", updated)
+            self.assertIn("CitronLaunchpadDelegate", updated)
             self.assertIn('@"/Applications" ])', updated)
-            self.assertIn('"Applications" = "Applications";', strings.read_text(encoding="utf-8"))
+            self.assertIn('"Launchpad" = "Launchpad";', strings.read_text(encoding="utf-8"))
             self.assertEqual((resources / "applications.svg").read_text(), icon.read_text())
 
     def test_refuses_an_unexpected_upstream_revision(self):

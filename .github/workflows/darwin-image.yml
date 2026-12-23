@@ -114,8 +114,7 @@ jobs:
               --prerelease --target "$GITHUB_SHA"
           fi
 
-          # New updater versions understand this tag and install the three
-          # native Settings executables after the compatibility update.
+          # New updater versions understand this tag and install the native Settings, Dock, and MenuBar components after the compatibility update.
           native_tag="darwin-native-$short"
           native_dir="$RUNNER_TEMP/citronos-darwin-native"
           native_archive="$native_dir/citronos-darwin-update-$short.tar.gz"
@@ -125,6 +124,6 @@ jobs:
           else
             gh release create "$native_tag" "$native_archive" "$native_manifest" \
               --title "CitronOS Darwin Native Desktop $short" \
-              --notes "Native AppKit Software Update pane, administrator-authorized helper executables, CitronOS MenuBar branding, and the Applications Dock launcher, built from commit $GITHUB_SHA." \
+              --notes "Native AppKit Software Update pane, administrator-authorized helper executables, CitronOS MenuBar branding, and the searchable CitronOS Launchpad, built from commit $GITHUB_SHA." \
               --prerelease --target "$GITHUB_SHA"
           fi

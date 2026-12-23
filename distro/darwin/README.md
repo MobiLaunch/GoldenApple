@@ -14,7 +14,7 @@ The goal is to carry Citron's own design system, applications, services, and fir
 - [x] Pin and verify the signed PureDarwin 2026.12.1 x86_64 Wayland image.
 - [x] Add a reproducible image builder and QEMU runner helper.
 - [x] Brand the native PureDarwin menu bar and About panel with the CitronOS mark.
-- [x] Add a native Dock Applications tile that opens the installed-applications folder in Finder.
+- [x] Add a native Dock Applications tile that opens the searchable Launchpad grid; its context menu also opens the Applications folder in Finder.
 - [x] Ship the credited Club Soda wallpaper and seed only missing per-user wallpaper/accent defaults.
 - [x] Build and publish the Darwin VM disk image through GitHub Actions.
 - [ ] Visually accept the latest theme and first-login appearance in the VM.
@@ -70,7 +70,7 @@ sudo bash distro/darwin/build-image.sh
 
 The script creates a separate copy, mounts the ext4 root partition, installs the CitronOS theme under `/Library/Themes/Default.theme/Info.plist`, adds `Club Soda.jpg` to PureDarwin's desktop-picture catalog, replaces the native MenuBar beak artwork with the CitronOS lime mark at 1x/2x/About sizes, and seeds missing wallpaper/accent keys in existing local user records. Explicitly saved user preferences are never replaced. It then adds edition metadata and emits a compressed image plus a checksum and provenance manifest.
 
-The CI build also cross-compiles the pinned PureDarwin AppKit Settings application with the CitronOS **Software Update** pane and the native Dock with its **Applications** launcher tile. It installs the Settings authorization helpers and Dock assets into the image. For the same native integration in a local build, prepare the pinned upstream source and build both derivations:
+The CI build also cross-compiles the pinned PureDarwin AppKit Settings application with the CitronOS **Software Update** pane and the native Dock with its searchable **Launchpad** grid. It installs the Settings authorization helpers and Dock assets into the image. For the same native integration in a local build, prepare the pinned upstream source and build both derivations:
 
 ```sh
 git clone https://github.com/PureDarwin/PureDarwin.git
