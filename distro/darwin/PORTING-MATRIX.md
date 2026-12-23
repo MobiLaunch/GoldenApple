@@ -6,7 +6,7 @@ This is the initial engineering map from the current CitronOS 4.0 Club Soda sour
 
 | Area | Current CitronOS edition | Darwin edition direction | Status |
 |---|---|---|---|
-| Kernel and userland | Arch Linux | PureDarwin / XNU | Upstream base selected; VM baseline pending |
+| Kernel and userland | Arch Linux | PureDarwin 2026.12.1 / XNU 25.5.0 | Pinned signed base image |
 | Display session | Hyprland + Quickshell | PureDarwin Argon desktop on `neuswc` | Verify upstream first |
 | Desktop UI | QML / Quickshell | Native AppKit/Argon integration first; evaluate Qt only after a real build | Unverified |
 | Window effects | HyprGlass + Hyprland | Supported AppKit theme effects and compositor capabilities | Partial; no assumed one-to-one mapping |
@@ -18,7 +18,7 @@ This is the initial engineering map from the current CitronOS 4.0 Club Soda sour
 | Audio | PipeWire / WirePlumber | Verify PureDarwin audio stack and available APIs | Port required |
 | Packaging | pacman, AUR, Flatpak | New package format and signed image/update pipeline | Design required |
 | Login and setup | SDDM, systemd, account helper | PureDarwin login flow plus Citron first-run assistant | Port required |
-| Boot and image | Archiso | PureDarwin Nix image pipeline, then Citron overlay | Design required |
+| Boot and image | Archiso | Signed PureDarwin release image + CitronOS overlay | Builder and CI workflow added; first artifact pending |
 
 ## Reuse candidates
 
