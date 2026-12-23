@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+script_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
+repo_root="$(cd -- "$script_dir/../.." && pwd)"
+version="4.0"; branch="darwin/citronos"; commit=""; output_dir="$repo_root/out/darwin-update"
+usage(){ echo "Usage: bash distro/darwin/make-update.sh --commit SHA [--branch NAME] [--version VERSION] [--output-dir DIR]"; }
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --commit) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; commit="$2"; shift 2 ;;
+    --branch) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; branch="$2"; shift 2 ;;
+    --version) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; version="$2"; shift 2 ;;
+    --output-dir) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; output_dir="$2"; shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+done
+[[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "A full 40-character Git SHA is required." >&2; exit 1; }
+[[ "$branch" == "darwin/citronos" ]] || { echo "Only darwin/citronos updates may be published." >&2; exit 1; }
+[[ "$version" =~ ^[0-9A-Za-z.-]{1,40}$ ]] || { echo "Invalid version." >&2; exit 1; }
+for file in "$script_dir/theme/Default.theme/Info.plist" "$repo_root/themes/wallpapers/club-soda.jpg" "$script_dir/update-agent.py" "$script_dir/citronos-update"; do
+  [[ -s "$file" ]] || { echo "Missing update file: $file" >&2; exit 1; }
+done
+mkdir -p "$output_dir"; output_dir="$(cd -- "$output_dir" && pwd)"
+work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+root="$work/root"
+mkdir -p "$root/Library/Themes/Default.theme" "$root/System/Library/Desktop Pictures" \
+ "$root/Library/Application Support/CitronOS" "$root/etc" "$root/usr/local/libexec" "$root/usr/local/bin"
+install -m 0644 "$script_dir/theme/Default.theme/Info.plist" "$root/Library/Themes/Default.theme/Info.plist"
+install -m 0644 "$repo_root/themes/wallpapers/club-soda.jpg" "$root/System/Library/Desktop Pictures/Club Soda.jpg"
+install -m 0755 "$script_dir/update-agent.py" "$root/usr/local/libexec/citronos-darwin-update.py"
+install -m 0755 "$script_dir/citronos-update" "$root/usr/local/bin/citronos-update"
+cat > "$root/Library/Application Support/CitronOS/Edition.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>Name</key><string>CitronOS</string><key>Release</key><string>Club Soda</string>
+<key>Version</key><string>4.0</string><key>Edition</key><string>Darwin</string>
+<key>BaseSystem</key><string>PureDarwin</string><key>BaseRelease</key><string>2026.12.1</string>
+</dict></plist>
+PLIST
+cat > "$root/etc/citronos-darwin-release" <<EOF
+NAME=CitronOS
+PRETTY_NAME="CitronOS Club Soda $version (Darwin Edition)"
+EDITION=darwin
+VERSION=$version
+CODENAME="Club Soda"
+BASE=PureDarwin
+BASE_VERSION=2026.12.1
+BASE_COMMIT=111aea1a549e8a7df05f2bad6e38790393281016
+CITRONOS_COMMIT=$commit
+CITRONOS_BRANCH=$branch
+EOF
+chmod 0644 "$root/Library/Application Support/CitronOS/Edition.plist" "$root/etc/citronos-darwin-release"
+short="$(printf '%s' "$commit" | cut -c1-12)"
+archive="$output_dir/citronos-darwin-update-$short.tar.gz"
+manifest="$output_dir/citronos-darwin-update-$short.json"
+python3 - "$root" "$archive" "$manifest" "$version" "$branch" "$commit" <<'PY'
+import hashlib,json,pathlib,sys,tarfile
+root,archive,manifest,version,branch,commit=sys.argv[1:7]; root=pathlib.Path(root); files=[]
+for p in sorted(x for x in root.rglob("*") if x.is_file()):
+ rel=p.relative_to(root).as_posix(); mode=0o755 if rel in ("usr/local/libexec/citronos-darwin-update.py","usr/local/bin/citronos-update") else 0o644
+ data=p.read_bytes(); files.append({"path":rel,"sha256":hashlib.sha256(data).hexdigest(),"size":len(data),"mode":mode})
+with tarfile.open(archive,"w:gz",format=tarfile.PAX_FORMAT) as tar:
+ for item in files:
+  p=root/item["path"]; info=tar.gettarinfo(str(p),arcname=item["path"]); info.uid=info.gid=0; info.uname=info.gname="root"; info.mtime=0
+  with p.open("rb") as stream: tar.addfile(info,stream)
+digest=hashlib.sha256(pathlib.Path(archive).read_bytes()).hexdigest()
+record={"format":1,"product":"CitronOS Darwin","repository":"MobiLaunch/GoldenApple","branch":branch,
+ "version":version,"commit":commit,"tag":"darwin-edge-"+commit[:12],"bundle":pathlib.Path(archive).name,
+ "bundle_sha256":digest,"files":files}
+pathlib.Path(manifest).write_text(json.dumps(record,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+PY
+echo "Created $archive and $manifest"

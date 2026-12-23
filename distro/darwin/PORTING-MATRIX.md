@@ -86,3 +86,8 @@ A port is not complete until it has:
 - A smoke test on the VM image.
 - Logs that make failures diagnosable without leaking secrets.
 - No references to Linux services in its Darwin runtime path.
+
+
+| Capability | Status | Notes |
+|---|---|---|
+| CitronOS software updates | Implemented (managed layer) | GitHub-published, commit-pinned edge bundles; SHA-256 verification, atomic writes, local-change preservation and rollback. PureDarwin base/kernel updates remain out of scope. |

@@ -6,11 +6,12 @@ on:
       - "darwin/**"
     paths:
       - "distro/darwin/**"
+      - "themes/wallpapers/club-soda.jpg"
       - ".github/workflows/darwin-image.yml"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: citronos-darwin-image-${{ github.ref }}
@@ -35,15 +36,16 @@ jobs:
         run: |
           python3 -I distro/darwin/tests/validate-theme.py
           python3 -I distro/darwin/tests/test_first_boot.py
+          python3 -I distro/darwin/tests/test_update_agent.py
           bash -n distro/darwin/build-image.sh
           bash -n distro/darwin/boot-vm.sh
-          python3 -m py_compile distro/darwin/configure-first-boot.py distro/darwin/tests/validate-theme.py distro/darwin/tests/test_first_boot.py
+          bash -n distro/darwin/make-update.sh
+          bash -n distro/darwin/install-updater.sh
+          python3 -m py_compile distro/darwin/configure-first-boot.py distro/darwin/update-agent.py distro/darwin/tests/validate-theme.py distro/darwin/tests/test_first_boot.py distro/darwin/tests/test_update_agent.py
 
       - name: Build CitronOS Darwin disk image
         run: |
-          sudo bash distro/darwin/build-image.sh \
-            --output-dir "$GITHUB_WORKSPACE/out/darwin" \
-            --work-dir "$RUNNER_TEMP/citronos-darwin-build"
+          sudo env CITRONOS_BUILD_COMMIT="$GITHUB_SHA" CITRONOS_BUILD_BRANCH="$GITHUB_REF_NAME" bash distro/darwin/build-image.sh --output-dir "$GITHUB_WORKSPACE/out/darwin" --work-dir "$RUNNER_TEMP/citronos-darwin-build"
           sudo chown -R "$USER:$USER" "$GITHUB_WORKSPACE/out"
 
       - name: Verify output artifact
@@ -64,3 +66,19 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Build GitHub update bundle
+        run: bash distro/darwin/make-update.sh --commit "$GITHUB_SHA" --branch "$GITHUB_REF_NAME" --version 4.0 --output-dir "$RUNNER_TEMP/citronos-darwin-update"
+
+      - name: Publish the tested Darwin update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          short="$(echo "$GITHUB_SHA" | cut -c1-12)"
+          tag="darwin-edge-$short"
+          archive="$RUNNER_TEMP/citronos-darwin-update/citronos-darwin-update-$short.tar.gz"
+          manifest="$RUNNER_TEMP/citronos-darwin-update/citronos-darwin-update-$short.json"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$archive" "$manifest" --clobber
+          else
+            gh release create "$tag" "$archive" "$manifest" --title "CitronOS Darwin Edge $short" --notes "Tested CitronOS Darwin managed-layer update from commit $GITHUB_SHA. Built from darwin/citronos." --prerelease --target "$GITHUB_SHA"
+          fi

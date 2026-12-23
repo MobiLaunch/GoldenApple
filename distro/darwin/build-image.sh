@@ -238,6 +238,9 @@ else
   install -m 0644 "$wallpaper_source" "$wallpaper_destination"
 fi
 python3 -I "$script_dir/configure-first-boot.py" --root "$mount_point"
+install -d -m 0755 "$mount_point/usr/local/libexec" "$mount_point/usr/local/bin"
+install -m 0755 "$script_dir/update-agent.py" "$mount_point/usr/local/libexec/citronos-darwin-update.py"
+install -m 0755 "$script_dir/citronos-update" "$mount_point/usr/local/bin/citronos-update"
 
 metadata_dir="$mount_point/Library/Application Support/CitronOS"
 mkdir -p "$metadata_dir"
@@ -257,6 +260,8 @@ cat > "$metadata_dir/Edition.plist" <<'PLIST'
 PLIST
 chmod 0644 "$metadata_dir/Edition.plist"
 
+build_commit="$(printenv CITRONOS_BUILD_COMMIT || printf unknown)"
+build_branch="$(printenv CITRONOS_BUILD_BRANCH || printf local)"
 cat > "$mount_point/etc/citronos-darwin-release" <<EOF
 NAME=CitronOS
 PRETTY_NAME="CitronOS Club Soda 4.0 (Darwin Edition)"
@@ -266,8 +271,25 @@ CODENAME="Club Soda"
 BASE=PureDarwin
 BASE_VERSION=$RELEASE_VERSION
 BASE_COMMIT=$EXPECTED_UPSTREAM_COMMIT
+CITRONOS_COMMIT=$build_commit
+CITRONOS_BRANCH=$build_branch
 EOF
 chmod 0644 "$mount_point/etc/citronos-darwin-release"
+python3 - "$mount_point" "$RELEASE_VERSION" "$build_commit" "$build_branch" <<'PY'
+import hashlib, json, pathlib, sys
+root=pathlib.Path(sys.argv[1]); version,commit,branch=sys.argv[2:5]
+paths=["Library/Themes/Default.theme/Info.plist","System/Library/Desktop Pictures/Club Soda.jpg",
+ "Library/Application Support/CitronOS/Edition.plist","etc/citronos-darwin-release",
+ "usr/local/libexec/citronos-darwin-update.py","usr/local/bin/citronos-update"]
+files={}
+for name in paths:
+ p=root/name
+ if not p.is_file(): raise SystemExit("Missing managed file: "+name)
+ files[name]=hashlib.sha256(p.read_bytes()).hexdigest()
+state={"format":1,"product":"CitronOS Darwin","version":version,"commit":commit,"branch":branch,"files":files}
+target=root/"Library/Application Support/CitronOS/UpdateState.json"
+target.write_text(json.dumps(state,indent=2,sort_keys=True)+"\n",encoding="utf-8"); target.chmod(0o644)
+PY
 
 sync
 umount "$mount_point"
@@ -312,6 +334,7 @@ data = {
             "only_fill_missing_preferences": True,
         },
     },
+    "build": {"branch": os.environ.get("CITRONOS_BUILD_BRANCH", "local"), "commit": os.environ.get("CITRONOS_BUILD_COMMIT", "unknown")},
     "artifact": {
         "filename": os.path.basename(image),
         "sha256": image_sha,

@@ -18,20 +18,26 @@ permissions:
 
 jobs:
   theme-contract:
-    name: Validate Darwin theme and installer
+    name: Validate Darwin theme, updater and installer
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
 
       - name: Check installer shell syntax
-        run: bash -n distro/darwin/install-theme.sh
+        run: |
+          bash -n distro/darwin/install-theme.sh
+          bash -n distro/darwin/install-updater.sh
+          bash -n distro/darwin/make-update.sh
 
       - name: Validate plist against documented PureDarwin theme keys
         run: python3 -I distro/darwin/tests/validate-theme.py
 
-      - name: Test non-destructive first-login defaults
-        run: python3 -I distro/darwin/tests/test_first_boot.py
+      - name: Test first-login defaults and updater safety
+        run: |
+          python3 -I distro/darwin/tests/test_first_boot.py
+          python3 -I distro/darwin/tests/test_update_agent.py
+          python3 -m py_compile distro/darwin/update-agent.py
 
       - name: Check image builder syntax
         run: bash -n distro/darwin/build-image.sh

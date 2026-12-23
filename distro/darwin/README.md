@@ -139,3 +139,27 @@ To restore the previous user-level appearance, remove `~/Library/Themes/Default.
 7. **Hardware:** test real hardware only after the VM image is repeatable. Intel UHD 46B3 / Alder Lake graphics acceleration is not assumed and must be verified independently.
 
 See [PORTING-MATRIX.md](PORTING-MATRIX.md) for the initial source-to-platform inventory.
+
+
+## Software updates
+
+Every successful Darwin image build publishes a matching **Darwin Edge** update to GitHub Releases. It is tied to the exact source commit whose image and checks passed; the updater does not install an unfinished branch commit while CI is still running.
+
+On an already-booted CitronOS Darwin image, install the updater once:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/MobiLaunch/GoldenApple/darwin/citronos/distro/darwin/install-updater.sh | sudo sh
+```
+
+Then check and install:
+
+```sh
+citronos-update check
+sudo citronos-update install
+```
+
+The first update asks before replacing the small set of CitronOS-managed files. Later updates compare each file with the last version CitronOS installed. A locally modified file is left in place, and its replacement is saved beside it with a `.citronos-new` suffix. Writes are atomic and a failed transaction restores the previous files. The bundle and every file inside it are checked against SHA-256 metadata published with the GitHub Release.
+
+This updater changes only the CitronOS layer: the AppKit theme, Club Soda wallpaper, edition metadata, and updater. It deliberately does **not** replace the PureDarwin kernel, boot files, system frameworks, user accounts, home directories, or personal wallpaper/accent preferences. A PureDarwin base-system upgrade needs its own tested boot/rollback path; this is not a whole-disk or kernel updater.
+
+New images already include the updater. The one-time bootstrap is only needed on images built before it was added.
