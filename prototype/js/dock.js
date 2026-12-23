@@ -114,8 +114,17 @@ export function initDock() {
     if (tip.hidden || !tipAnchor?.isConnected) return;
     const r = tipAnchor.getBoundingClientRect();
     const half = tip.offsetWidth / 2;
+    const items = [...dock.querySelectorAll(".dock-item")];
+    const index = items.indexOf(tipAnchor);
+    const distance = index >= 0 && mouseX != null ? Math.abs(mouseX - base[index]) : Infinity;
+    const targetSize = mouseX != null && state.magnify && !reduced()
+      ? size() + (Math.min(96, size() * 1.6) - size()) *
+        (distance < size() * 3.2 ? Math.cos(distance / (size() * 3.2) * Math.PI / 2) ** 1.4 : 0)
+      : size();
+    // Account for the remaining upward travel while the hovered icon is still magnifying.
+    const remainingLift = Math.max(0, targetSize - r.height);
     tip.style.left = `${Math.max(half + 8, Math.min(innerWidth - half - 8, r.left + r.width / 2))}px`;
-    tip.style.top = `${Math.max(8, r.top - tip.offsetHeight - 12)}px`;
+    tip.style.top = `${Math.max(8, r.top - tip.offsetHeight - 12 - remainingLift)}px`;
   }
   // Reposition after the Dock's width/height spring settles; the final tile
   // bounds can differ from the last animation-frame measurement.
