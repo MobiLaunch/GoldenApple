@@ -12,13 +12,13 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 [[ -d "$root" && -f "$mark" ]] || { echo "Image root and CitronOS mark are required." >&2; exit 1; }
-command -v rsvg-convert >/dev/null 2>&1 || { echo "rsvg-convert (librsvg2-bin) is required." >&2; exit 1; }
 
 resources="$root/System/Library/CoreServices/MenuBar.app/Contents/Resources"
 [[ -d "$resources" && ! -L "$resources" ]] || { echo "PureDarwin MenuBar resources are missing or unsafe: $resources" >&2; exit 1; }
 for name in beak.png beak@2x.png beak-large.png; do
   [[ -f "$resources/$name" && ! -L "$resources/$name" ]] || { echo "Expected upstream MenuBar resource is missing or unsafe: $name" >&2; exit 1; }
 done
+command -v rsvg-convert >/dev/null 2>&1 || { echo "rsvg-convert (librsvg2-bin) is required." >&2; exit 1; }
 
 temporary="$(mktemp -d "$resources/.citronos-branding.XXXXXX")"
 cleanup() { rm -rf "$temporary"; }
