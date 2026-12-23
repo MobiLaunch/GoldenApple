@@ -30,6 +30,10 @@ if [[ "$tag_prefix" == "darwin-native" && -z "$native_settings_dir" ]]; then
   echo "The darwin-native bundle requires the compiled Settings app output." >&2
   exit 1
 fi
+if [[ "$tag_prefix" == "darwin-native" ]]; then
+  [[ -s "$script_dir/assets/citronos-menu-mark.svg" ]] || { echo "CitronOS menu mark is missing." >&2; exit 1; }
+  command -v rsvg-convert >/dev/null 2>&1 || { echo "rsvg-convert (librsvg2-bin) is required for native updates." >&2; exit 1; }
+fi
 if [[ -n "$native_settings_dir" ]]; then
   [[ -d "$native_settings_dir" ]] || { echo "Native Settings output directory does not exist." >&2; exit 1; }
   native_settings_dir="$(cd -- "$native_settings_dir" && pwd)"
@@ -44,9 +48,16 @@ mkdir -p "$output_dir"; output_dir="$(cd -- "$output_dir" && pwd)"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 root="$work/root"
 mkdir -p "$root/Library/Themes/Default.theme" "$root/System/Library/Desktop Pictures" \
- "$root/Library/Application Support/CitronOS" "$root/etc" "$root/usr/local/libexec" "$root/usr/local/bin"
+ "$root/Library/Application Support/CitronOS" "$root/etc" "$root/usr/local/libexec" "$root/usr/local/bin" \
+ "$root/System/Library/CoreServices/MenuBar.app/Contents/Resources"
 if [[ -n "$native_settings_dir" ]]; then
   for relative in "${native_files[@]}"; do install -D -m 0755 "$native_settings_dir/$relative" "$root/$relative"; done
+fi
+if [[ "$tag_prefix" == "darwin-native" ]]; then
+  resources="$root/System/Library/CoreServices/MenuBar.app/Contents/Resources"
+  rsvg-convert -w 16 -h 16 "$script_dir/assets/citronos-menu-mark.svg" -o "$resources/beak.png"
+  rsvg-convert -w 32 -h 32 "$script_dir/assets/citronos-menu-mark.svg" -o "$resources/beak@2x.png"
+  rsvg-convert -w 192 -h 192 --keep-aspect-ratio "$script_dir/assets/citronos-menu-mark.svg" -o "$resources/beak-large.png"
 fi
 install -m 0644 "$script_dir/theme/Default.theme/Info.plist" "$root/Library/Themes/Default.theme/Info.plist"
 install -m 0644 "$repo_root/themes/wallpapers/club-soda.jpg" "$root/System/Library/Desktop Pictures/Club Soda.jpg"

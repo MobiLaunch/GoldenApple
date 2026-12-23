@@ -13,6 +13,7 @@ script_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
 repo_root="$(cd -- "$script_dir/../.." && pwd)"
 theme_plist="$script_dir/theme/Default.theme/Info.plist"
 wallpaper_source="$repo_root/themes/wallpapers/club-soda.jpg"
+menu_mark="$script_dir/assets/citronos-menu-mark.svg"
 allowed_signers="$script_dir/vendor/puredarwin-allowed_signers"
 
 output_dir="$repo_root/out/darwin"
@@ -35,7 +36,7 @@ Options:
   -h, --help        Show this help.
 
 The build requires Linux, root privileges, curl, ssh-keygen, sha256sum,
-zstd, python3, losetup, udevadm, blkid and the ext4 mount utilities.
+zstd, python3, rsvg-convert, losetup, udevadm, blkid and the ext4 mount utilities.
 EOF
 }
 
@@ -80,15 +81,15 @@ if [[ "$(id -u)" -ne 0 ]]; then
   exit 1
 fi
 
-for command_name in curl ssh-keygen sha256sum zstd python3 losetup udevadm blkid mount umount sync; do
+for command_name in curl ssh-keygen sha256sum zstd python3 rsvg-convert losetup udevadm blkid mount umount sync; do
   command -v "$command_name" >/dev/null 2>&1 || {
     echo "error: required command not found: $command_name" >&2
     exit 1
   }
 done
 
-if [[ ! -f "$theme_plist" || ! -f "$allowed_signers" || ! -f "$wallpaper_source" ]]; then
-  echo "error: required theme, Club Soda wallpaper, or pinned PureDarwin signing key is missing" >&2
+if [[ ! -f "$theme_plist" || ! -f "$allowed_signers" || ! -f "$wallpaper_source" || ! -f "$menu_mark" ]]; then
+  echo "error: required theme, Club Soda wallpaper, CitronOS menu mark, or pinned PureDarwin signing key is missing" >&2
   exit 1
 fi
 
@@ -244,6 +245,9 @@ if [[ -e "$wallpaper_destination" ]]; then
 else
   install -m 0644 "$wallpaper_source" "$wallpaper_destination"
 fi
+
+# Give the native PureDarwin menu bar and its About panel CitronOS identity.
+bash "$script_dir/install-branding.sh" --root "$mount_point" --mark "$menu_mark"
 python3 -I "$script_dir/configure-first-boot.py" --root "$mount_point"
 install -d -m 0755 "$mount_point/usr/local/libexec" "$mount_point/usr/local/bin"
 install -m 0755 "$script_dir/update-agent.py" "$mount_point/usr/local/libexec/citronos-darwin-update.py"
@@ -296,26 +300,7 @@ CITRONOS_COMMIT=$build_commit
 CITRONOS_BRANCH=$build_branch
 EOF
 chmod 0644 "$mount_point/etc/citronos-darwin-release"
-python3 - "$mount_point" "4.0" "$build_commit" "$build_branch" <<'PY'
-import hashlib, json, pathlib, sys
-root=pathlib.Path(sys.argv[1]); version,commit,branch=sys.argv[2:5]
-paths=["Library/Themes/Default.theme/Info.plist","System/Library/Desktop Pictures/Club Soda.jpg",
- "Library/Application Support/CitronOS/Edition.plist","etc/citronos-darwin-release",
- "usr/local/libexec/citronos-darwin-update.py","usr/local/bin/citronos-update",
- "Applications/Settings.app/Contents/MacOS/Settings",
- "Applications/.PDSettings.app/Contents/MacOS/pdsettings",
- "Applications/.PDSettings.app/Contents/XPCServices/org.puredarwin.settings.system.xpc/Contents/MacOS/org.puredarwin.settings.system"]
-files={}
-for name in paths:
- p=root/name
- if p.is_file():
-  files[name]=hashlib.sha256(p.read_bytes()).hexdigest()
-if "Library/Themes/Default.theme/Info.plist" not in files or "usr/local/bin/citronos-update" not in files:
- raise SystemExit("Missing required CitronOS-managed image files")
-target=root/"Library/Application Support/CitronOS/UpdateState.json"
-target.write_text(json.dumps(state,indent=2,sort_keys=True)+"\n",encoding="utf-8"); target.chmod(0o644)
-PY
-
+python3 -I "$script_dir/record-installed-state.py" --root "$mount_point" --version "4.0" --commit "$build_commit" --branch "$build_branch"
 sync
 umount "$mount_point"
 mounted=0
@@ -380,5 +365,5 @@ echo "  Image:    $compressed_image"
 echo "  SHA-256:  $output_sha"
 echo "  Manifest: $manifest"
 echo
-echo "Included: CitronOS AppKit theme, Club Soda wallpaper, and non-destructive first-login appearance defaults."
+echo "Included: CitronOS AppKit theme, Club Soda wallpaper, native MenuBar branding, and non-destructive first-login appearance defaults."
 echo "The native desktop shell and first-party application ports remain in development."

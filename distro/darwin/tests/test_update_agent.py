@@ -39,14 +39,15 @@ class Tests(unittest.TestCase):
    items=list(m1["files"])
    files=dict(f1)
    for index,path in enumerate(settings_paths):
-    content=("citronos-settings-"+str(index)).encode()
-    items.append({"path":path,"sha256":hashlib.sha256(content).hexdigest(),"size":len(content),"mode":0o755})
-    files[path]=(content,0o755)
+    content=("citronos-managed-"+str(index)).encode()
+    mode=0o755 if path in update.EXECUTABLES else 0o644
+    items.append({"path":path,"sha256":hashlib.sha256(content).hexdigest(),"size":len(content),"mode":mode})
+    files[path]=(content,mode)
    m2=dict(m1); m2.update(commit=next_commit,tag="darwin-edge-"+next_commit[:12],files=items)
    conflicts=update.apply_update(m2,files,root,yes=True)
    self.assertEqual(conflicts,[])
    for index,path in enumerate(settings_paths):
-    self.assertEqual((root/path).read_bytes(),("citronos-settings-"+str(index)).encode())
+    self.assertEqual((root/path).read_bytes(),("citronos-managed-"+str(index)).encode())
  def test_native_release_with_same_commit_is_still_an_update(self):
   m1,f1=make_payload(b"theme-v1")
   with tempfile.TemporaryDirectory() as tmp:
@@ -65,6 +66,18 @@ class Tests(unittest.TestCase):
   m["tag"]="darwin-native-"+COMMIT[:12]
   update.validate_manifest(m)
 
+ def test_menu_bar_brand_assets_are_allowlisted(self):
+  m,_=make_payload(b"theme")
+  resources=(
+   "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak.png",
+   "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak@2x.png",
+   "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak-large.png",
+  )
+  for path in resources:
+   self.assertIn(path,update.MANAGED)
+   data=b"citron-mark"
+   m["files"].append({"path":path,"sha256":hashlib.sha256(data).hexdigest(),"size":len(data),"mode":0o644})
+  update.validate_manifest(m)
  def test_custom_theme_is_preserved(self):
   m,f=make_payload(b"theme-v1")
   with tempfile.TemporaryDirectory() as tmp:

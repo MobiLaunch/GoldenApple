@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: citronos-darwin-image-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-image:
@@ -46,18 +46,20 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends \
-            curl openssh-client zstd e2fsprogs util-linux python3
+            curl openssh-client zstd e2fsprogs util-linux python3 librsvg2-bin
 
       - name: Validate theme and build scripts
         run: |
           python3 -I distro/darwin/tests/validate-theme.py
           python3 -I distro/darwin/tests/test_first_boot.py
           python3 -I distro/darwin/tests/test_update_agent.py
+          python3 -I distro/darwin/tests/test_darwin_branding.py
           bash -n distro/darwin/build-image.sh
           bash -n distro/darwin/boot-vm.sh
           bash -n distro/darwin/make-update.sh
           bash -n distro/darwin/install-updater.sh
-          python3 -m py_compile distro/darwin/configure-first-boot.py distro/darwin/update-agent.py distro/darwin/patch-upstream-settings.py distro/darwin/tests/validate-theme.py distro/darwin/tests/test_first_boot.py distro/darwin/tests/test_update_agent.py
+          bash -n distro/darwin/install-branding.sh
+          python3 -m py_compile distro/darwin/configure-first-boot.py distro/darwin/update-agent.py distro/darwin/patch-upstream-settings.py distro/darwin/record-installed-state.py distro/darwin/tests/test_darwin_branding.py distro/darwin/tests/validate-theme.py distro/darwin/tests/test_first_boot.py distro/darwin/tests/test_update_agent.py
 
       - name: Build CitronOS Darwin disk image
         run: |
@@ -85,7 +87,7 @@ jobs:
       - name: Build backward-compatible updater migration
         run: bash distro/darwin/make-update.sh --commit "$GITHUB_SHA" --branch "$GITHUB_REF_NAME" --version 4.0 --tag-prefix darwin-edge --output-dir "$RUNNER_TEMP/citronos-darwin-compat"
 
-      - name: Build native Settings payload
+      - name: Build native Settings and MenuBar branding payload
         run: bash distro/darwin/make-update.sh --commit "$GITHUB_SHA" --branch "$GITHUB_REF_NAME" --version 4.0 --tag-prefix darwin-native --native-settings-dir "$RUNNER_TEMP/citronos-native-settings" --output-dir "$RUNNER_TEMP/citronos-darwin-native"
 
       - name: Publish backward-compatible and native updates
@@ -120,6 +122,6 @@ jobs:
           else
             gh release create "$native_tag" "$native_archive" "$native_manifest" \
               --title "CitronOS Darwin Settings $short" \
-              --notes "Native AppKit Software Update pane and administrator-authorized helper executables, built from commit $GITHUB_SHA." \
+              --notes "Native AppKit Software Update pane, administrator-authorized helper executables, and CitronOS MenuBar brand artwork, built from commit $GITHUB_SHA." \
               --prerelease --target "$GITHUB_SHA"
           fi
