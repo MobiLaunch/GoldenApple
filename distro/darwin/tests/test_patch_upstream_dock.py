@@ -26,9 +26,10 @@ class DockPatcherTests(unittest.TestCase):
             strings_dir.mkdir()
             nix_dir = root / "nix/pkgs/apps"
             nix_dir.mkdir(parents=True)
-            (nix_dir / "dock.nix").write_text("    for f in main.m; do\\n", encoding="utf-8")
+            (nix_dir / "dock.nix").write_text("    for f in main.m; do\n", encoding="utf-8")
             main = dock / "main.m"
             main.write_text(
+                '#import "PDDesktopPicture.h"\n'
                 '        @[ NSLocalizedString(@"Files", @""), @"files", @"/System/Library/CoreServices/Finder.app" ],\n'
                 '            if ([item->path length] > 0)\n'
                 '                item->executable = [[[[NSBundle bundleWithPath:item->path] executablePath] lastPathComponent] retain];\n'
