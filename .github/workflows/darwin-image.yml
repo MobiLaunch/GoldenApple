@@ -1,0 +1,64 @@
+name: CitronOS Darwin image
+
+on:
+  push:
+    branches:
+      - "darwin/**"
+    paths:
+      - "distro/darwin/**"
+      - ".github/workflows/darwin-image.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: citronos-darwin-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-image:
+    name: Build signed-base CitronOS image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out CitronOS
+        uses: actions/checkout@v4
+
+      - name: Install image tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends \
+            curl openssh-client zstd e2fsprogs util-linux python3
+
+      - name: Validate theme and build scripts
+        run: |
+          python3 -I distro/darwin/tests/validate-theme.py
+          bash -n distro/darwin/build-image.sh
+          bash -n distro/darwin/boot-vm.sh
+          python3 -m py_compile distro/darwin/tests/validate-theme.py
+
+      - name: Build CitronOS Darwin disk image
+        run: |
+          sudo bash distro/darwin/build-image.sh \
+            --output-dir "$GITHUB_WORKSPACE/out/darwin" \
+            --work-dir "$RUNNER_TEMP/citronos-darwin-build"
+          sudo chown -R "$USER:$USER" "$GITHUB_WORKSPACE/out"
+
+      - name: Verify output artifact
+        run: |
+          zstd --test out/darwin/*.img.zst
+          sha256sum --check out/darwin/*.img.zst.sha256
+          python3 -m json.tool out/darwin/build-manifest.json
+
+      - name: Upload CitronOS Darwin image
+        uses: actions/upload-artifact@v4
+        with:
+          name: citronos-darwin-club-soda-4.0-${{ github.sha }}
+          path: |
+            out/darwin/*.img.zst
+            out/darwin/*.img.zst.sha256
+            out/darwin/build-manifest.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
