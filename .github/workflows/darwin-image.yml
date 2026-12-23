@@ -42,8 +42,21 @@ jobs:
           git -C "$RUNNER_TEMP/PureDarwin" submodule update --init --recursive
           python3 -I distro/darwin/patch-upstream-settings.py --source "$RUNNER_TEMP/PureDarwin"
           python3 -I distro/darwin/patch-upstream-dock.py --source "$RUNNER_TEMP/PureDarwin" --icon distro/darwin/assets/citronos-applications.svg
-          nix build -L "$RUNNER_TEMP/PureDarwin#legacyPackages.x86_64-linux.pd.x86_64.settings" --out-link "$RUNNER_TEMP/citronos-native-settings"
-          nix build -L "$RUNNER_TEMP/PureDarwin#legacyPackages.x86_64-linux.pd.x86_64.dock" --out-link "$RUNNER_TEMP/citronos-native-dock"
+          build_with_log() {
+            label="$1"
+            shift
+            log="$RUNNER_TEMP/$label-build.log"
+            if "$@" >"$log" 2>&1; then
+              tail -n 40 "$log"
+            else
+              status=$?
+              echo "::error::$label native package build failed; last 240 log lines follow"
+              tail -n 240 "$log"
+              return "$status"
+            fi
+          }
+          build_with_log settings nix build -L "$RUNNER_TEMP/PureDarwin#legacyPackages.x86_64-linux.pd.x86_64.settings" --out-link "$RUNNER_TEMP/citronos-native-settings"
+          build_with_log dock nix build -L "$RUNNER_TEMP/PureDarwin#legacyPackages.x86_64-linux.pd.x86_64.dock" --out-link "$RUNNER_TEMP/citronos-native-dock"
       - name: Install image tools
         run: |
           sudo apt-get update -q
