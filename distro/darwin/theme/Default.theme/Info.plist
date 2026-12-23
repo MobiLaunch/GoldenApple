@@ -36,95 +36,105 @@
   <dict>
     <key>titleBar</key>
     <dict>
-      <key>light</key><string>0.96 0.97 0.98 0.88</string>
-      <key>dark</key><string>0.10 0.11 0.14 0.90</string>
+      <key>light</key><string>0.96 0.985 0.95 0.88</string>
+      <key>dark</key><string>0.08 0.12 0.15 0.88</string>
     </dict>
     <key>titleText</key>
     <dict>
-      <key>light</key><string>0.08 0.09 0.11 1</string>
-      <key>dark</key><string>0.95 0.96 0.98 1</string>
+      <key>light</key><string>0.06 0.10 0.10 1</string>
+      <key>dark</key><string>0.96 0.98 0.98 1</string>
     </dict>
     <key>titleTextInactive</key>
     <dict>
-      <key>light</key><string>0.38 0.40 0.44 1</string>
-      <key>dark</key><string>0.63 0.65 0.70 1</string>
+      <key>light</key><string>0.34 0.40 0.39 1</string>
+      <key>dark</key><string>0.63 0.71 0.70 1</string>
     </dict>
     <key>separator</key>
     <dict>
-      <key>light</key><string>0 0 0 0.09</string>
-      <key>dark</key><string>1 1 1 0.10</string>
+      <key>light</key><string>0.12 0.20 0.16 0.10</string>
+      <key>dark</key><string>0.88 0.98 0.96 0.12</string>
     </dict>
     <key>sheetBorder</key>
     <dict>
-      <key>light</key><string>0 0 0 0.12</string>
-      <key>dark</key><string>1 1 1 0.12</string>
+      <key>light</key><string>0.16 0.34 0.20 0.14</string>
+      <key>dark</key><string>0.82 1 0.88 0.16</string>
     </dict>
     <key>accent</key>
     <dict>
-      <key>light</key><string>0 0.478 1 1</string>
-      <key>dark</key><string>0.039 0.518 1 1</string>
+      <key>light</key><string>0.50 0.84 0.22 1</string>
+      <key>dark</key><string>0.64 0.93 0.34 1</string>
     </dict>
     <key>accentInactive</key>
     <dict>
-      <key>light</key><string>0.40 0.61 0.86 1</string>
-      <key>dark</key><string>0.31 0.48 0.72 1</string>
+      <key>light</key><string>0.42 0.66 0.28 1</string>
+      <key>dark</key><string>0.43 0.68 0.34 1</string>
     </dict>
     <key>sidebarBackground</key>
     <dict>
-      <key>light</key><string>0.965 0.965 0.973 0.88</string>
-      <key>dark</key><string>0.165 0.157 0.180 0.91</string>
+      <key>light</key><string>0.94 0.975 0.92 0.88</string>
+      <key>dark</key><string>0.10 0.15 0.16 0.91</string>
     </dict>
     <key>boxTitle</key>
     <dict>
-      <key>light</key><string>0.24 0.25 0.28 1</string>
-      <key>dark</key><string>0.86 0.87 0.90 1</string>
+      <key>light</key><string>0.16 0.24 0.18 1</string>
+      <key>dark</key><string>0.86 0.94 0.89 1</string>
     </dict>
     <key>desktopLabel</key>
     <string>1 1 1 1</string>
     <key>toolTipBackground</key>
     <dict>
-      <key>light</key><string>0.97 0.98 1 0.98</string>
-      <key>dark</key><string>0.12 0.13 0.16 0.98</string>
+      <key>light</key><string>0.94 0.99 0.88 0.98</string>
+      <key>dark</key><string>0.09 0.17 0.18 0.98</string>
     </dict>
     <key>toolTipText</key>
     <dict>
-      <key>light</key><string>0.08 0.09 0.11 1</string>
-      <key>dark</key><string>0.95 0.96 0.98 1</string>
+      <key>light</key><string>0.06 0.10 0.08 1</string>
+      <key>dark</key><string>0.95 0.99 0.97 1</string>
     </dict>
     <key>windowBackgroundColor</key>
     <dict>
-      <key>light</key><string>1 1 1 1</string>
-      <key>dark</key><string>0.118 0.118 0.125 1</string>
+      <key>light</key><string>0.98 0.99 0.97 1</string>
+      <key>dark</key><string>0.07 0.09 0.12 1</string>
     </dict>
     <key>controlBackgroundColor</key>
     <dict>
-      <key>light</key><string>0.95 0.95 0.97 1</string>
-      <key>dark</key><string>0.165 0.165 0.18 1</string>
+      <key>light</key><string>0.91 0.96 0.89 1</string>
+      <key>dark</key><string>0.13 0.18 0.19 1</string>
     </dict>
     <key>textBackgroundColor</key>
     <dict>
       <key>light</key><string>1 1 1 1</string>
-      <key>dark</key><string>0.10 0.10 0.11 1</string>
+      <key>dark</key><string>0.09 0.12 0.14 1</string>
     </dict>
     <key>textColor</key>
     <dict>
-      <key>light</key><string>0.08 0.09 0.11 1</string>
-      <key>dark</key><string>0.95 0.96 0.98 1</string>
+      <key>light</key><string>0.06 0.10 0.09 1</string>
+      <key>dark</key><string>0.95 0.98 0.97 1</string>
     </dict>
     <key>labelColor</key>
     <dict>
-      <key>light</key><string>0.08 0.09 0.11 1</string>
-      <key>dark</key><string>0.95 0.96 0.98 1</string>
+      <key>light</key><string>0.06 0.10 0.09 1</string>
+      <key>dark</key><string>0.95 0.98 0.97 1</string>
     </dict>
     <key>secondaryLabelColor</key>
     <dict>
-      <key>light</key><string>0.36 0.38 0.42 1</string>
-      <key>dark</key><string>0.68 0.69 0.73 1</string>
+      <key>light</key><string>0.30 0.39 0.36 1</string>
+      <key>dark</key><string>0.68 0.77 0.74 1</string>
     </dict>
     <key>controlTextColor</key>
     <dict>
-      <key>light</key><string>0.08 0.09 0.11 1</string>
-      <key>dark</key><string>0.95 0.96 0.98 1</string>
+      <key>light</key><string>0.06 0.10 0.09 1</string>
+      <key>dark</key><string>0.95 0.98 0.97 1</string>
+    </dict>
+    <key>linkColor</key>
+    <dict>
+      <key>light</key><string>0.00 0.54 0.64 1</string>
+      <key>dark</key><string>0.30 0.79 0.86 1</string>
+    </dict>
+    <key>systemBlueColor</key>
+    <dict>
+      <key>light</key><string>0.00 0.54 0.64 1</string>
+      <key>dark</key><string>0.30 0.79 0.86 1</string>
     </dict>
   </dict>
 
@@ -141,10 +151,10 @@
     <key>type</key><string>fill</string>
     <key>color</key>
     <dict>
-      <key>light</key><string>0.96 0.97 0.985 0.78</string>
-      <key>dark</key><string>0.08 0.09 0.12 0.78</string>
+      <key>light</key><string>0.94 0.98 0.92 0.76</string>
+      <key>dark</key><string>0.07 0.12 0.15 0.78</string>
     </dict>
-    <key>border</key><string>1 1 1 0.12</string>
+    <key>border</key><string>1 1 1 0.20</string>
   </dict>
 
   <key>dockBackground</key>
@@ -152,11 +162,11 @@
     <key>type</key><string>fill</string>
     <key>color</key>
     <dict>
-      <key>light</key><string>0.96 0.97 0.99 0.78</string>
-      <key>dark</key><string>0.09 0.10 0.13 0.82</string>
+      <key>light</key><string>0.92 0.98 0.91 0.70</string>
+      <key>dark</key><string>0.06 0.13 0.16 0.78</string>
     </dict>
-    <key>border</key><string>1 1 1 0.18</string>
-    <key>radius</key><real>26</real>
+    <key>border</key><string>1 1 1 0.24</string>
+    <key>radius</key><real>28</real>
   </dict>
 
   <key>effects</key>
@@ -174,28 +184,42 @@
     </dict>
     <key>menuBarPanel</key>
     <dict>
-      <key>fill</key>
+      <key>gradient</key>
       <dict>
-        <key>light</key><string>0.98 0.985 1 0.96</string>
-        <key>dark</key><string>0.10 0.11 0.14 0.96</string>
+        <key>colors</key>
+        <array>
+          <dict><key>light</key><string>0.99 1 0.97 0.97</string><key>dark</key><string>0.13 0.20 0.22 0.97</string></dict>
+          <dict><key>light</key><string>0.88 0.96 0.89 0.94</string><key>dark</key><string>0.07 0.12 0.16 0.94</string></dict>
+        </array>
+        <key>angle</key><real>270</real>
       </dict>
-      <key>radius</key><real>14</real>
+      <key>radius</key><real>18</real>
       <key>border</key>
       <dict>
-        <key>color</key><string>1 1 1 0.20</string>
+        <key>color</key>
+        <dict><key>light</key><string>1 1 1 0.58</string><key>dark</key><string>0.78 1 0.90 0.24</string></dict>
         <key>width</key><real>1</real>
       </dict>
       <key>shadow</key>
       <dict>
-        <key>color</key><string>0 0 0 0.22</string>
-        <key>blur</key><real>20</real>
+        <key>color</key><string>0.00 0.10 0.12 0.24</string>
+        <key>blur</key><real>26</real>
         <key>offset</key><array><real>0</real><real>8</real></array>
       </dict>
-      <key>transition</key>
+      <key>innerShadow</key>
       <dict>
-        <key>duration</key><real>0.16</real>
-        <key>curve</key><string>easeOut</string>
+        <key>color</key><string>1 1 1 0.16</string>
+        <key>blur</key><real>3</real>
+        <key>offset</key><array><real>0</real><real>1</real></array>
       </dict>
+      <key>glow</key>
+      <dict>
+        <key>color</key>
+        <dict><key>light</key><string>0.42 0.82 0.26 0.16</string><key>dark</key><string>0.18 0.82 0.78 0.18</string></dict>
+        <key>blur</key><real>16</real>
+      </dict>
+      <key>transition</key>
+      <dict><key>duration</key><real>0.18</real><key>curve</key><string>easeOut</string></dict>
     </dict>
     <key>menuBarPanelSelection</key>
     <dict>
@@ -207,6 +231,8 @@
     <dict>
       <key>fill</key><string>@accent</string>
       <key>radius</key><real>3</real>
+      <key>glow</key>
+      <dict><key>color</key><string>0.50 0.84 0.22 0.58</string><key>blur</key><real>7</real></dict>
     </dict>
     <key>dockLabel</key>
     <dict>
@@ -278,14 +304,41 @@
     </dict>
     <key>pushButton.default</key>
     <dict>
-      <key>fill</key><string>@accent</string>
-      <key>radius</key><real>10</real>
+      <key>gradient</key>
+      <dict>
+        <key>colors</key>
+        <array>
+          <dict><key>light</key><string>0.64 0.91 0.32 1</string><key>dark</key><string>0.72 0.96 0.40 1</string></dict>
+          <dict><key>light</key><string>0.39 0.76 0.18 1</string><key>dark</key><string>0.42 0.79 0.27 1</string></dict>
+        </array>
+        <key>angle</key><real>270</real>
+      </dict>
+      <key>radius</key><real>12</real>
+      <key>border</key>
+      <dict>
+        <key>color</key>
+        <dict><key>light</key><string>0.28 0.61 0.14 0.42</string><key>dark</key><string>0.84 1 0.72 0.34</string></dict>
+        <key>width</key><real>1</real>
+      </dict>
       <key>shadow</key>
       <dict>
-        <key>color</key><string>0.04 0.25 0.62 0.22</string>
-        <key>blur</key><real>9</real>
-        <key>offset</key><array><real>0</real><real>3</real></array>
+        <key>color</key><string>0.24 0.58 0.12 0.28</string>
+        <key>blur</key><real>14</real>
+        <key>offset</key><array><real>0</real><real>4</real></array>
       </dict>
+      <key>glow</key>
+      <dict>
+        <key>color</key>
+        <dict><key>light</key><string>0.50 0.84 0.22 0.24</string><key>dark</key><string>0.42 0.88 0.36 0.30</string></dict>
+        <key>blur</key><real>10</real>
+      </dict>
+      <key>transition</key>
+      <dict><key>duration</key><real>0.14</real><key>curve</key><string>easeOut</string></dict>
+    </dict>
+    <key>pushButton.default.pulse</key>
+    <dict>
+      <key>glow</key>
+      <dict><key>color</key><string>0.50 0.84 0.22 0.28</string><key>blur</key><real>18</real></dict>
     </dict>
   </dict>
 </dict>

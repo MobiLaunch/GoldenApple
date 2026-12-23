@@ -49,6 +49,7 @@ EFFECT_PARTS = {
     "systemMenuBarItemSelected", "menuBarPanel", "menuBarPanelSelection",
     "dockIndicator", "dockLabel", "finderToolbar", "sidebarSelection",
     "tableSelection", "pushButton", "pushButton.pressed", "pushButton.default",
+    "pushButton.default.pulse",
 }
 EFFECT_FIELDS = {
     "fill", "gradient", "radius", "border", "shadow", "innerShadow", "glow",
@@ -118,12 +119,55 @@ def validate_part(name: str, part: Any) -> None:
         finite_number(part["radius"], f"{name}.radius")
 
 
+def validate_shadow(name: str, shadow: Any) -> None:
+    if not isinstance(shadow, dict):
+        fail(f"{name} must be a dictionary")
+    only_known_keys(shadow, {"color", "blur", "offset"}, name)
+    if "color" in shadow:
+        color_value(shadow["color"], f"{name}.color")
+    if "blur" in shadow:
+        finite_number(shadow["blur"], f"{name}.blur")
+        if shadow["blur"] < 0:
+            fail(f"{name}.blur must not be negative")
+    if "offset" in shadow:
+        offset = shadow["offset"]
+        if not isinstance(offset, list) or len(offset) != 2:
+            fail(f"{name}.offset must contain two numbers")
+        for index, item in enumerate(offset):
+            finite_number(item, f"{name}.offset[{index}]")
+
+
+def validate_gradient(name: str, gradient: Any) -> None:
+    if not isinstance(gradient, dict):
+        fail(f"{name} must be a dictionary")
+    only_known_keys(gradient, {"colors", "locations", "angle"}, name)
+    colors = gradient.get("colors")
+    if not isinstance(colors, list) or not 2 <= len(colors) <= 16:
+        fail(f"{name}.colors must contain 2 to 16 colors")
+    for index, item in enumerate(colors):
+        color_value(item, f"{name}.colors[{index}]")
+    if "locations" in gradient:
+        locations = gradient["locations"]
+        if not isinstance(locations, list) or len(locations) != len(colors):
+            fail(f"{name}.locations must match the number of colors")
+        previous = -1.0
+        for index, item in enumerate(locations):
+            finite_number(item, f"{name}.locations[{index}]")
+            if not 0 <= item <= 1 or item < previous:
+                fail(f"{name}.locations must be ordered values from 0 to 1")
+            previous = float(item)
+    if "angle" in gradient:
+        finite_number(gradient["angle"], f"{name}.angle")
+
+
 def validate_effect(name: str, effect: Any) -> None:
     if not isinstance(effect, dict):
         fail(f"effects.{name} must be a dictionary")
     only_known_keys(effect, EFFECT_FIELDS, f"effects.{name}")
     if "fill" in effect:
         color_value(effect["fill"], f"effects.{name}.fill")
+    if "gradient" in effect:
+        validate_gradient(f"effects.{name}.gradient", effect["gradient"])
     if "radius" in effect:
         finite_number(effect["radius"], f"effects.{name}.radius")
     if "opacity" in effect:
@@ -139,21 +183,46 @@ def validate_effect(name: str, effect: Any) -> None:
             color_value(border["color"], f"effects.{name}.border.color")
         if "width" in border:
             finite_number(border["width"], f"effects.{name}.border.width")
-    if "shadow" in effect:
-        shadow = effect["shadow"]
-        if not isinstance(shadow, dict):
-            fail(f"effects.{name}.shadow must be a dictionary")
-        only_known_keys(shadow, {"color", "blur", "offset"}, f"effects.{name}.shadow")
-        if "color" in shadow:
-            color_value(shadow["color"], f"effects.{name}.shadow.color")
-        if "blur" in shadow:
-            finite_number(shadow["blur"], f"effects.{name}.shadow.blur")
-        if "offset" in shadow:
-            offset = shadow["offset"]
-            if not isinstance(offset, list) or len(offset) != 2:
-                fail(f"effects.{name}.shadow.offset must contain two numbers")
-            for index, item in enumerate(offset):
-                finite_number(item, f"effects.{name}.shadow.offset[{index}]")
+    for shadow_key in ("shadow", "innerShadow", "textShadow"):
+        if shadow_key in effect:
+            validate_shadow(f"effects.{name}.{shadow_key}", effect[shadow_key])
+    if "glow" in effect:
+        glow = effect["glow"]
+        if not isinstance(glow, dict):
+            fail(f"effects.{name}.glow must be a dictionary")
+        only_known_keys(glow, {"color", "blur"}, f"effects.{name}.glow")
+        if "color" in glow:
+            color_value(glow["color"], f"effects.{name}.glow.color")
+        if "blur" in glow:
+            finite_number(glow["blur"], f"effects.{name}.glow.blur")
+            if glow["blur"] < 0:
+                fail(f"effects.{name}.glow.blur must not be negative")
+    if "insets" in effect:
+        insets = effect["insets"]
+        if not isinstance(insets, list) or len(insets) != 4:
+            fail(f"effects.{name}.insets must contain four numbers")
+        for index, item in enumerate(insets):
+            finite_number(item, f"effects.{name}.insets[{index}]")
+    if "glyph" in effect:
+        glyph = effect["glyph"]
+        if not isinstance(glyph, dict):
+            fail(f"effects.{name}.glyph must be a dictionary")
+        only_known_keys(glyph, {"name", "color", "width", "scale"}, f"effects.{name}.glyph")
+        glyph_names = {"check", "dash", "minimize", "dot", "circle", "chevronUp",
+                       "chevronDown", "chevronLeft", "chevronRight", "arrowsUpDown",
+                       "close", "zoom", "question"}
+        if "name" in glyph and glyph["name"] not in glyph_names:
+            fail(f"effects.{name}.glyph.name is not documented")
+        if "color" in glyph:
+            color_value(glyph["color"], f"effects.{name}.glyph.color")
+        for numeric_key in ("width", "scale"):
+            if numeric_key in glyph:
+                finite_number(glyph[numeric_key], f"effects.{name}.glyph.{numeric_key}")
+    for numeric_key in ("height", "padding", "fontSize"):
+        if numeric_key in effect:
+            finite_number(effect[numeric_key], f"effects.{name}.{numeric_key}")
+            if effect[numeric_key] < 0:
+                fail(f"effects.{name}.{numeric_key} must not be negative")
     if "transition" in effect:
         transition = effect["transition"]
         if not isinstance(transition, dict):
