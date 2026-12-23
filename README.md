@@ -1,5 +1,8 @@
 # CitronOS 4.0 Club Soda
 
+> **Darwin branch note:** This branch also carries the **CitronOS Darwin Edition**, built on the pinned, signed PureDarwin Wayland base with native AppKit applications, the Argon session, and a CitronOS-managed update channel. Its runtime is not the Quickshell/Hyprland Linux shell described below. For the Darwin build, architecture, current implementation status, and VM instructions, start with [`distro/darwin/README.md`](distro/darwin/README.md).
+
+
 A Linux distribution with a Liquid Glass desktop: translucent glass materials,
 spring motion, a floating Control Center, an iPad-style Dock, Spotlight, desktop
 widgets and Finder-style Files, modelled closely on macOS's Liquid Glass design
@@ -45,6 +48,8 @@ In supported editors, right-click → **Writing Tools…** or press
 ![CitronOS ISO booted in QEMU](docs/screenshots/iso-boot-qemu.jpg)
 
 ## What's here
+
+| **Darwin Edition**: PureDarwin-based desktop, native AppKit MenuBar/Dock/Settings, Club Soda identity, and GitHub-published managed updates | `distro/darwin/` | Active Darwin port; see its [build and porting status](distro/darwin/README.md) |
 
 | Layer | Path | Status |
 |---|---|---|
