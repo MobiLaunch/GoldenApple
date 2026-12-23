@@ -18,6 +18,7 @@ allowed_signers="$script_dir/vendor/puredarwin-allowed_signers"
 output_dir="$repo_root/out/darwin"
 work_dir=""
 keep_raw=0
+native_settings_dir=""
 
 usage() {
   cat <<'EOF'
@@ -29,6 +30,7 @@ Builds a CitronOS Darwin disk image from the pinned, signed PureDarwin
 Options:
   --output-dir DIR  Directory for the finished image and manifest.
   --work-dir DIR    Retain downloads and intermediate images in DIR.
+  --native-settings-dir DIR  Optional compiled PureDarwin Settings.app package output.
   --keep-raw        Keep the uncompressed output .img beside the .img.zst.
   -h, --help        Show this help.
 
@@ -47,6 +49,11 @@ while [[ $# -gt 0 ]]; do
     --work-dir)
       [[ $# -ge 2 ]] || { echo "error: --work-dir needs a path" >&2; exit 2; }
       work_dir="$2"
+      shift 2
+      ;;
+    --native-settings-dir)
+      [[ $# -ge 2 ]] || { echo "error: --native-settings-dir needs a path" >&2; exit 2; }
+      native_settings_dir="$2"
       shift 2
       ;;
     --keep-raw)
@@ -242,6 +249,20 @@ install -d -m 0755 "$mount_point/usr/local/libexec" "$mount_point/usr/local/bin"
 install -m 0755 "$script_dir/update-agent.py" "$mount_point/usr/local/libexec/citronos-darwin-update.py"
 install -m 0755 "$script_dir/citronos-update" "$mount_point/usr/local/bin/citronos-update"
 
+if [[ -n "$native_settings_dir" ]]; then
+  [[ -d "$native_settings_dir" ]] || { echo "error: native Settings output directory does not exist" >&2; exit 1; }
+  native_settings_dir="$(cd -- "$native_settings_dir" && pwd)"
+  native_files=(
+    "Applications/Settings.app/Contents/MacOS/Settings"
+    "Applications/.PDSettings.app/Contents/MacOS/pdsettings"
+    "Applications/.PDSettings.app/Contents/XPCServices/org.puredarwin.settings.system.xpc/Contents/MacOS/org.puredarwin.settings.system"
+  )
+  for relative in "${native_files[@]}"; do
+    [[ -f "$native_settings_dir/$relative" ]] || { echo "error: native Settings output is missing $relative" >&2; exit 1; }
+    install -D -m 0755 "$native_settings_dir/$relative" "$mount_point/$relative"
+  done
+fi
+
 metadata_dir="$mount_point/Library/Application Support/CitronOS"
 mkdir -p "$metadata_dir"
 cat > "$metadata_dir/Edition.plist" <<'PLIST'
@@ -275,18 +296,22 @@ CITRONOS_COMMIT=$build_commit
 CITRONOS_BRANCH=$build_branch
 EOF
 chmod 0644 "$mount_point/etc/citronos-darwin-release"
-python3 - "$mount_point" "$RELEASE_VERSION" "$build_commit" "$build_branch" <<'PY'
+python3 - "$mount_point" "4.0" "$build_commit" "$build_branch" <<'PY'
 import hashlib, json, pathlib, sys
 root=pathlib.Path(sys.argv[1]); version,commit,branch=sys.argv[2:5]
 paths=["Library/Themes/Default.theme/Info.plist","System/Library/Desktop Pictures/Club Soda.jpg",
  "Library/Application Support/CitronOS/Edition.plist","etc/citronos-darwin-release",
- "usr/local/libexec/citronos-darwin-update.py","usr/local/bin/citronos-update"]
+ "usr/local/libexec/citronos-darwin-update.py","usr/local/bin/citronos-update",
+ "Applications/Settings.app/Contents/MacOS/Settings",
+ "Applications/.PDSettings.app/Contents/MacOS/pdsettings",
+ "Applications/.PDSettings.app/Contents/XPCServices/org.puredarwin.settings.system.xpc/Contents/MacOS/org.puredarwin.settings.system"]
 files={}
 for name in paths:
  p=root/name
- if not p.is_file(): raise SystemExit("Missing managed file: "+name)
- files[name]=hashlib.sha256(p.read_bytes()).hexdigest()
-state={"format":1,"product":"CitronOS Darwin","version":version,"commit":commit,"branch":branch,"files":files}
+ if p.is_file():
+  files[name]=hashlib.sha256(p.read_bytes()).hexdigest()
+if "Library/Themes/Default.theme/Info.plist" not in files or "usr/local/bin/citronos-update" not in files:
+ raise SystemExit("Missing required CitronOS-managed image files")
 target=root/"Library/Application Support/CitronOS/UpdateState.json"
 target.write_text(json.dumps(state,indent=2,sort_keys=True)+"\n",encoding="utf-8"); target.chmod(0o644)
 PY

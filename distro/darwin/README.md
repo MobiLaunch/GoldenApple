@@ -68,6 +68,21 @@ sudo bash distro/darwin/build-image.sh
 
 The script creates a separate copy, mounts the ext4 root partition, installs the CitronOS theme under `/Library/Themes/Default.theme/Info.plist`, adds `Club Soda.jpg` to PureDarwin's desktop-picture catalog, and seeds missing wallpaper/accent keys in existing local user records. Explicitly saved user preferences are never replaced. It then adds edition metadata and emits a compressed image plus a checksum and provenance manifest.
 
+The CI build also cross-compiles the pinned PureDarwin AppKit Settings application with the CitronOS **Software Update** pane and installs its privileged helper binaries. For the same Settings integration in a local build, prepare the pinned upstream source and build its Settings derivation first:
+
+```sh
+git clone https://github.com/PureDarwin/PureDarwin.git
+cd PureDarwin
+git checkout 111aea1a549e8a7df05f2bad6e38790393281016
+git submodule update --init --recursive
+cd ..
+python3 -I distro/darwin/patch-upstream-settings.py --source ./PureDarwin
+nix build -L ./PureDarwin#legacyPackages.x86_64-linux.pd.x86_64.settings --out-link ./out/native-settings
+sudo bash distro/darwin/build-image.sh --native-settings-dir ./out/native-settings
+```
+
+Omitting `--native-settings-dir` produces the base image with the command-line updater but leaves the upstream Settings application unpatched. The GitHub CI build always supplies this directory.
+
 To choose output and work directories:
 
 ```sh
@@ -163,3 +178,19 @@ The first update asks before replacing the small set of CitronOS-managed files. 
 This updater changes only the CitronOS layer: the AppKit theme, Club Soda wallpaper, edition metadata, and updater. It deliberately does **not** replace the PureDarwin kernel, boot files, system frameworks, user accounts, home directories, or personal wallpaper/accent preferences. A PureDarwin base-system upgrade needs its own tested boot/rollback path; this is not a whole-disk or kernel updater.
 
 New images already include the updater. The one-time bootstrap is only needed on images built before it was added.
+
+
+### Software Update in Settings
+
+The Darwin edition now uses PureDarwin's native AppKit **Settings** application. Its **Software Update** pane checks the latest successfully built CitronOS Darwin release on GitHub, shows the installed build and update status, and offers an **Install Update** action. Installing asks for administrator authorization using PureDarwin's existing SecurityAgent flow; the privileged helper is restricted to one fixed updater command and never accepts a command or path from the UI.
+
+The update installs the CitronOS theme, wallpaper, edition metadata, updater, and the patched Settings app plus its two authorization-helper executables. The pane reads real progress written by the updater. Modified files remain in place and the new copy is saved beside them. The PureDarwin kernel and boot files remain outside this update channel.
+
+An existing image built before the native pane was added needs the one-time updater bootstrap, followed by one terminal update to install the new Settings binaries:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/MobiLaunch/GoldenApple/darwin/citronos/distro/darwin/install-updater.sh | sudo sh
+sudo citronos-update install
+```
+
+After the first update, open **Settings → Software Update** for future checks and installs. Images built by the current CI workflow include the native pane and updater from first boot.

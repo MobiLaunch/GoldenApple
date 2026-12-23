@@ -91,3 +91,8 @@ A port is not complete until it has:
 | Capability | Status | Notes |
 |---|---|---|
 | CitronOS software updates | Implemented (managed layer) | GitHub-published, commit-pinned edge bundles; SHA-256 verification, atomic writes, local-change preservation and rollback. PureDarwin base/kernel updates remain out of scope. |
+
+
+| Capability | Status | Notes |
+|---|---|---|
+| Native Settings integration | Implemented in source/build pipeline | AppKit Software Update pane; check, progress and admin-authorized install through PureDarwin's existing SecurityAgent helper. |

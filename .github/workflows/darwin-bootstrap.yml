@@ -37,7 +37,7 @@ jobs:
         run: |
           python3 -I distro/darwin/tests/test_first_boot.py
           python3 -I distro/darwin/tests/test_update_agent.py
-          python3 -m py_compile distro/darwin/update-agent.py
+          python3 -m py_compile distro/darwin/update-agent.py distro/darwin/patch-upstream-settings.py
 
       - name: Check image builder syntax
         run: bash -n distro/darwin/build-image.sh

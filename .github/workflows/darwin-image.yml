@@ -21,11 +21,27 @@ jobs:
   build-image:
     name: Build signed-base CitronOS image
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 360
     steps:
       - name: Check out CitronOS
         uses: actions/checkout@v4
 
+      - name: Install Nix and PureDarwin build cache
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            accept-flake-config = true
+            extra-substituters = https://hydra.lab004.dev
+            extra-trusted-public-keys = hydra.lab004.dev-1:gPXVaEarmWgIFDuqmpf+9gXetBCC9jxzkZg+CZ8cC+M=
+
+      - name: Build the patched native PureDarwin Settings app
+        run: |
+          git clone https://github.com/PureDarwin/PureDarwin.git "$RUNNER_TEMP/PureDarwin"
+          git -C "$RUNNER_TEMP/PureDarwin" checkout --detach 111aea1a549e8a7df05f2bad6e38790393281016
+          git -C "$RUNNER_TEMP/PureDarwin" submodule update --init --recursive
+          python3 -I distro/darwin/patch-upstream-settings.py --source "$RUNNER_TEMP/PureDarwin"
+          nix build -L "$RUNNER_TEMP/PureDarwin#legacyPackages.x86_64-linux.pd.x86_64.settings" --out-link "$RUNNER_TEMP/citronos-native-settings"
       - name: Install image tools
         run: |
           sudo apt-get update -q
@@ -41,11 +57,11 @@ jobs:
           bash -n distro/darwin/boot-vm.sh
           bash -n distro/darwin/make-update.sh
           bash -n distro/darwin/install-updater.sh
-          python3 -m py_compile distro/darwin/configure-first-boot.py distro/darwin/update-agent.py distro/darwin/tests/validate-theme.py distro/darwin/tests/test_first_boot.py distro/darwin/tests/test_update_agent.py
+          python3 -m py_compile distro/darwin/configure-first-boot.py distro/darwin/update-agent.py distro/darwin/patch-upstream-settings.py distro/darwin/tests/validate-theme.py distro/darwin/tests/test_first_boot.py distro/darwin/tests/test_update_agent.py
 
       - name: Build CitronOS Darwin disk image
         run: |
-          sudo env CITRONOS_BUILD_COMMIT="$GITHUB_SHA" CITRONOS_BUILD_BRANCH="$GITHUB_REF_NAME" bash distro/darwin/build-image.sh --output-dir "$GITHUB_WORKSPACE/out/darwin" --work-dir "$RUNNER_TEMP/citronos-darwin-build"
+          sudo env CITRONOS_BUILD_COMMIT="$GITHUB_SHA" CITRONOS_BUILD_BRANCH="$GITHUB_REF_NAME" bash distro/darwin/build-image.sh --native-settings-dir "$RUNNER_TEMP/citronos-native-settings" --output-dir "$GITHUB_WORKSPACE/out/darwin" --work-dir "$RUNNER_TEMP/citronos-darwin-build"
           sudo chown -R "$USER:$USER" "$GITHUB_WORKSPACE/out"
 
       - name: Verify output artifact
@@ -67,7 +83,7 @@ jobs:
           compression-level: 0
           retention-days: 14
       - name: Build GitHub update bundle
-        run: bash distro/darwin/make-update.sh --commit "$GITHUB_SHA" --branch "$GITHUB_REF_NAME" --version 4.0 --output-dir "$RUNNER_TEMP/citronos-darwin-update"
+        run: bash distro/darwin/make-update.sh --commit "$GITHUB_SHA" --branch "$GITHUB_REF_NAME" --version 4.0 --native-settings-dir "$RUNNER_TEMP/citronos-native-settings" --output-dir "$RUNNER_TEMP/citronos-darwin-update"
 
       - name: Publish the tested Darwin update
         env:

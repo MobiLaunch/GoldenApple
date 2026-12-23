@@ -15,6 +15,9 @@ MAX_META=4*1024*1024
 MAX_BUNDLE=64*1024*1024
 MAX_FILE=16*1024*1024
 MANAGED={
+ "Applications/Settings.app/Contents/MacOS/Settings",
+ "Applications/.PDSettings.app/Contents/MacOS/pdsettings",
+ "Applications/.PDSettings.app/Contents/XPCServices/org.puredarwin.settings.system.xpc/Contents/MacOS/org.puredarwin.settings.system",
  "Library/Themes/Default.theme/Info.plist",
  "System/Library/Desktop Pictures/Club Soda.jpg",
  "Library/Application Support/CitronOS/Edition.plist",
@@ -22,14 +25,52 @@ MANAGED={
  "usr/local/libexec/citronos-darwin-update.py",
  "usr/local/bin/citronos-update",
 }
-EXECUTABLES={"usr/local/libexec/citronos-darwin-update.py","usr/local/bin/citronos-update"}
+EXECUTABLES={"usr/local/libexec/citronos-darwin-update.py","usr/local/bin/citronos-update", 
+ "Applications/Settings.app/Contents/MacOS/Settings", 
+ "Applications/.PDSettings.app/Contents/MacOS/pdsettings", 
+ "Applications/.PDSettings.app/Contents/XPCServices/org.puredarwin.settings.system.xpc/Contents/MacOS/org.puredarwin.settings.system"}
+ADOPT_EXISTING={
+ "Applications/Settings.app/Contents/MacOS/Settings",
+ "Applications/.PDSettings.app/Contents/MacOS/pdsettings",
+ "Applications/.PDSettings.app/Contents/XPCServices/org.puredarwin.settings.system.xpc/Contents/MacOS/org.puredarwin.settings.system",
+}
 COMMIT_RE=re.compile(r"^[0-9a-f]{40}$")
 TAG_RE=re.compile(r"^darwin-edge-([0-9a-f]{12})$")
 ROOT=Path(os.environ.get("CITRONOS_DARWIN_UPDATE_ROOT","/"))
 TESTING=os.environ.get("CITRONOS_DARWIN_TESTING")=="1"
+STATUS_PATH=Path(os.environ.get("CITRONOS_DARWIN_UPDATE_STATUS","/var/run/citronos-update-status.json"))
 
 
 class UpdateError(RuntimeError): pass
+
+
+def write_status(state: str, message: str, progress: float) -> None:
+    """Publish non-sensitive progress for the Settings pane; failures never block updates."""
+    payload = {
+        "state": state,
+        "message": message[:500],
+        "progress": min(max(float(progress), 0.0), 1.0),
+        "updated_at": datetime.now(timezone.utc).timestamp(),
+    }
+    temporary = None
+    try:
+        STATUS_PATH.parent.mkdir(parents=True, exist_ok=True)
+        fd, temporary = tempfile.mkstemp(prefix=".citronos-update-", dir=str(STATUS_PATH.parent))
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(payload, stream, separators=(",", ":"))
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.chmod(temporary, 0o644)
+        os.replace(temporary, STATUS_PATH)
+    except OSError:
+        pass
+    finally:
+        if temporary:
+            try:
+                os.unlink(temporary)
+            except FileNotFoundError:
+                pass
 
 
 def request_bytes(url: str, limit: int) -> bytes:
@@ -207,7 +248,11 @@ def apply_update(manifest,files,root: Path=ROOT,yes: bool=False):
     for name,(payload,mode) in files.items():
         dest=safe_destination(root,name); new_hash=hashlib.sha256(payload).hexdigest()
         old_hash=previous.get(name)
-        if dest.exists() and old and (not old_hash or file_digest(dest) not in (old_hash,new_hash)):
+        # These are PureDarwin's stock Settings executables on images built
+        # before CitronOS adopted the native Settings integration. Replace
+        # that known upstream baseline once; later updates are hash-checked.
+        adopting_upstream = name in ADOPT_EXISTING and not old_hash
+        if dest.exists() and old and not adopting_upstream and (not old_hash or file_digest(dest) not in (old_hash,new_hash)):
             sidecar=Path(str(dest)+".citronos-new")
             if not sidecar.exists() and not sidecar.is_symlink(): actions.append((sidecar,payload,mode))
             conflicts.append(name)
@@ -216,7 +261,9 @@ def apply_update(manifest,files,root: Path=ROOT,yes: bool=False):
         actions.append((dest,payload,mode)); next_hashes[name]=new_hash
     backups=[]
     try:
-        for dest,payload,mode in actions:
+        total_actions = max(1, len(actions))
+        for index, (dest,payload,mode) in enumerate(actions, start=1):
+            write_status("installing", f"Installing CitronOS file {index} of {total_actions}…", 0.72 + 0.23 * index / total_actions)
             exists=dest.exists(); original=dest.read_bytes() if exists else None
             old_mode=stat.S_IMODE(dest.stat().st_mode) if exists else None
             backups.append((dest,original,old_mode)); atomic_write(dest,payload,mode)
@@ -251,16 +298,27 @@ def check_command():
 
 def install_command(yes: bool):
     state=installed_state()
+    write_status("checking", "Checking for the latest published CitronOS build…", 0.04)
     _,manifest,bundle_asset=latest_update()
     if manifest["commit"]==state.get("commit"):
-        print("You're already on the latest published CitronOS Darwin update."); return 0
-    print(f"Downloading and verifying CitronOS Darwin {manifest['version']} ({manifest['commit'][:12]})…")
-    files=read_archive(download_bundle(bundle_asset,manifest),manifest)
+        message="CitronOS is already up to date."
+        write_status("current", message, 1.0)
+        print("You're already on the latest published CitronOS Darwin update.")
+        return 0
+    write_status("downloading", f"Downloading CitronOS Darwin {manifest['version']}…", 0.18)
+    archive=download_bundle(bundle_asset,manifest)
+    write_status("verifying", "Verifying the signed asset metadata and every file checksum…", 0.52)
+    files=read_archive(archive,manifest)
+    write_status("installing", "Installing the verified CitronOS update…", 0.68)
     conflicts=apply_update(manifest,files,yes=yes)
     if conflicts:
+        message="Update installed. Locally modified files were preserved as .citronos-new."
         print("Installed; locally modified files were preserved. New copies are saved as .citronos-new:")
         for name in conflicts: print("  "+name)
-    else: print("CitronOS Darwin update installed successfully.")
+    else:
+        message="CitronOS update installed successfully."
+        print("CitronOS Darwin update installed successfully.")
+    write_status("completed",message,1.0)
     print("The PureDarwin base and personal home-directory settings were not replaced.")
     return 0
 
@@ -281,6 +339,8 @@ def main(argv=None):
             return 0
         return install_command(args.yes)
     except (UpdateError,OSError,ValueError,KeyError,TypeError) as exc:
+        if args.command == "install":
+            write_status("error", str(exc), 0.0)
         print(f"citronos-update: {exc}",file=sys.stderr); return 1
 
 
