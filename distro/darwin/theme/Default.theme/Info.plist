@@ -6,10 +6,6 @@
   <dict>
     <key>windowTitleBarHeight</key>
     <real>30</real>
-    <key>windowUnifiedTitleBarHeight</key>
-    <real>52</real>
-    <key>windowCompactTitleBarHeight</key>
-    <real>38</real>
     <key>windowCornerRadius</key>
     <real>22</real>
     <key>sheetCornerRadius</key>
