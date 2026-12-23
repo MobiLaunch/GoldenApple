@@ -7,6 +7,7 @@ A changed upstream layout fails the build rather than partially patching it.
 from __future__ import annotations
 import argparse
 import pathlib
+import shutil
 import subprocess
 import sys
 
@@ -37,6 +38,10 @@ def main() -> int:
     service = settings / "settings-service.c"
     if not settings.is_dir():
         raise SystemExit(f"PureDarwin Settings source not found: {settings}")
+    sha = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+    if sha != EXPECTED_UPSTREAM:
+        raise SystemExit(f"Expected PureDarwin {EXPECTED_UPSTREAM}, found {sha}")
+
     # Reuse the exact native glass renderer already built into the Dock.
     # Nix's flake source is Git-filtered, so stage both copied files explicitly.
     glass_root = pathlib.Path(__file__).resolve().parent / "native"
@@ -53,9 +58,6 @@ def main() -> int:
              "src/Userspace/Settings/CitronGlass.m"],
             check=True,
         )
-    sha = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
-    if sha != EXPECTED_UPSTREAM:
-        raise SystemExit(f"Expected PureDarwin {EXPECTED_UPSTREAM}, found {sha}")
 
     replace_once(settings / "SettingsView.h",
         "    NSString *_authUser, *_authPassword;\n",
