@@ -35,7 +35,7 @@ ADOPT_EXISTING={
  "Applications/.PDSettings.app/Contents/XPCServices/org.puredarwin.settings.system.xpc/Contents/MacOS/org.puredarwin.settings.system",
 }
 COMMIT_RE=re.compile(r"^[0-9a-f]{40}$")
-TAG_RE=re.compile(r"^darwin-edge-([0-9a-f]{12})$")
+TAG_RE=re.compile(r"^(darwin-edge|darwin-native)-([0-9a-f]{12})$")
 ROOT=Path(os.environ.get("CITRONOS_DARWIN_UPDATE_ROOT","/"))
 TESTING=os.environ.get("CITRONOS_DARWIN_TESTING")=="1"
 STATUS_PATH=Path(os.environ.get("CITRONOS_DARWIN_UPDATE_STATUS","/var/run/citronos-update-status.json"))
@@ -121,7 +121,8 @@ def validate_manifest(m: dict[str,Any]) -> None:
     commit=m.get("commit")
     if not isinstance(commit,str) or not COMMIT_RE.fullmatch(commit):
         raise UpdateError("The update has an invalid source commit.")
-    if m.get("tag")!="darwin-edge-"+commit[:12]:
+    tag_match=TAG_RE.fullmatch(str(m.get("tag","")))
+    if tag_match is None or tag_match.group(2)!=commit[:12]:
         raise UpdateError("The update tag does not match its source commit.")
     if not isinstance(m.get("version"),str) or not re.fullmatch(r"[0-9A-Za-z.-]{1,40}",m["version"]):
         raise UpdateError("The update has an invalid version.")
@@ -151,9 +152,11 @@ def latest_update():
         if not isinstance(releases,list): raise UpdateError("GitHub returned an invalid releases list.")
         candidates=sorted((r for r in releases if isinstance(r,dict) and not r.get("draft")
                            and TAG_RE.fullmatch(str(r.get("tag_name","")))),
-                          key=lambda r:r.get("published_at") or r.get("created_at") or "",reverse=True)
+                          key=lambda r: (r.get("published_at") or r.get("created_at") or "",
+                                         str(r.get("tag_name","")).startswith("darwin-native-")),
+                          reverse=True)
         for rel in candidates:
-            tag=rel["tag_name"]; short=TAG_RE.fullmatch(tag).group(1)
+            tag=rel["tag_name"]; short=TAG_RE.fullmatch(tag).group(2)
             prefix=f"citronos-darwin-update-{short}"
             ma=asset(rel,prefix+".json"); ba=asset(rel,prefix+".tar.gz")
             if not ma or not ba: continue
@@ -254,7 +257,10 @@ def apply_update(manifest,files,root: Path=ROOT,yes: bool=False):
         adopting_upstream = name in ADOPT_EXISTING and not old_hash
         if dest.exists() and old and not adopting_upstream and (not old_hash or file_digest(dest) not in (old_hash,new_hash)):
             sidecar=Path(str(dest)+".citronos-new")
-            if not sidecar.exists() and not sidecar.is_symlink(): actions.append((sidecar,payload,mode))
+            if sidecar.is_symlink():
+                raise UpdateError(f"Refusing to replace a symbolic-link update sidecar: {sidecar}.")
+            if not sidecar.is_file() or file_digest(sidecar) != new_hash:
+                actions.append((sidecar,payload,mode))
             conflicts.append(name)
             if old_hash: next_hashes[name]=old_hash
             continue
@@ -284,12 +290,29 @@ def apply_update(manifest,files,root: Path=ROOT,yes: bool=False):
     return conflicts
 
 
+def update_needed(manifest: dict[str,Any], state: dict[str,Any] | None = None, root: Path=ROOT) -> bool:
+    """Compare file hashes too: compatibility and native releases may share a commit."""
+    state = state if state is not None else installed_state(root)
+    hashes = state.get("files", {}) if isinstance(state.get("files"), dict) else {}
+    for item in manifest.get("files", []):
+        relative = item["path"]
+        expected = item["sha256"]
+        destination = safe_destination(root, relative)
+        if destination.is_file() and hashes.get(relative) == expected and file_digest(destination) == expected:
+            continue
+        sidecar = Path(str(destination) + ".citronos-new")
+        if sidecar.is_file() and not sidecar.is_symlink() and file_digest(sidecar) == expected:
+            continue
+        return True
+    return False
+
+
 def check_command():
     state=installed_state()
     print(f"Installed: CitronOS Darwin {state.get('version','4.0')} ({str(state.get('commit','unknown'))[:12]})")
     print("Checking the latest published GitHub update…")
     _,manifest,_=latest_update()
-    if manifest["commit"]==state.get("commit"): print(f"You're up to date ({manifest['commit'][:12]}).")
+    if not update_needed(manifest,state): print(f"You're up to date ({manifest['commit'][:12]}).")
     else:
         print(f"Update available: CitronOS Darwin {manifest['version']} ({manifest['commit'][:12]})")
         print("Run: sudo citronos-update install")
@@ -300,14 +323,14 @@ def install_command(yes: bool):
     state=installed_state()
     write_status("checking", "Checking for the latest published CitronOS build…", 0.04)
     _,manifest,bundle_asset=latest_update()
-    if manifest["commit"]==state.get("commit"):
+    if not update_needed(manifest,state):
         message="CitronOS is already up to date."
         write_status("current", message, 1.0)
         print("You're already on the latest published CitronOS Darwin update.")
         return 0
     write_status("downloading", f"Downloading CitronOS Darwin {manifest['version']}…", 0.18)
     archive=download_bundle(bundle_asset,manifest)
-    write_status("verifying", "Verifying the signed asset metadata and every file checksum…", 0.52)
+    write_status("verifying", "Verifying GitHub asset metadata and every file checksum…", 0.52)
     files=read_archive(archive,manifest)
     write_status("installing", "Installing the verified CitronOS update…", 0.68)
     conflicts=apply_update(manifest,files,yes=yes)

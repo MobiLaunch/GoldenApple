@@ -173,6 +173,11 @@ citronos-update check
 sudo citronos-update install
 ```
 
+
+Each successful CI build publishes two update assets under separate release tags. The `darwin-edge` compatibility release contains only paths understood by older updater versions and upgrades the updater itself. The `darwin-native` release contains the same managed layer plus the patched Settings app and authorization helpers; only the newer updater recognizes that tag. This two-step handoff prevents an older installed updater from rejecting the new Settings binaries.
+
+An image that already has the updater from the earlier CLI-only build may need two installs: first `sudo citronos-update install` to take the compatibility update, then run `citronos-update check` and `sudo citronos-update install` again to install the native Settings components. Images that receive the current bootstrap script, or are built by the current CI workflow, can consume the native payload directly.
+
 The first update asks before replacing the small set of CitronOS-managed files. Later updates compare each file with the last version CitronOS installed. A locally modified file is left in place, and its replacement is saved beside it with a `.citronos-new` suffix. Writes are atomic and a failed transaction restores the previous files. The bundle and every file inside it are checked against SHA-256 metadata published with the GitHub Release.
 
 This updater changes only the CitronOS layer: the AppKit theme, Club Soda wallpaper, edition metadata, and updater. It deliberately does **not** replace the PureDarwin kernel, boot files, system frameworks, user accounts, home directories, or personal wallpaper/accent preferences. A PureDarwin base-system upgrade needs its own tested boot/rollback path; this is not a whole-disk or kernel updater.

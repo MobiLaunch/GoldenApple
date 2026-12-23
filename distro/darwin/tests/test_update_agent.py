@@ -47,6 +47,24 @@ class Tests(unittest.TestCase):
    self.assertEqual(conflicts,[])
    for index,path in enumerate(settings_paths):
     self.assertEqual((root/path).read_bytes(),("citronos-settings-"+str(index)).encode())
+ def test_native_release_with_same_commit_is_still_an_update(self):
+  m1,f1=make_payload(b"theme-v1")
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp); update.apply_update(m1,f1,root,yes=True)
+   path=sorted(update.ADOPT_EXISTING)[0]; data=b"patched-settings-app"
+   item={"path":path,"sha256":hashlib.sha256(data).hexdigest(),"size":len(data),"mode":0o755}
+   m2=dict(m1); m2["tag"]="darwin-native-"+COMMIT[:12]; m2["files"]=list(m1["files"])+[item]
+   files=dict(f1); files[path]=(data,0o755)
+   state=update.installed_state(root)
+   self.assertTrue(update.update_needed(m2,state,root))
+   conflicts=update.apply_update(m2,files,root,yes=True)
+   self.assertEqual(conflicts,[])
+   self.assertFalse(update.update_needed(m2,update.installed_state(root),root))
+ def test_accepts_native_tag_prefix(self):
+  m,_=make_payload(b"theme")
+  m["tag"]="darwin-native-"+COMMIT[:12]
+  update.validate_manifest(m)
+
  def test_custom_theme_is_preserved(self):
   m,f=make_payload(b"theme-v1")
   with tempfile.TemporaryDirectory() as tmp:
@@ -56,6 +74,23 @@ class Tests(unittest.TestCase):
    self.assertEqual(update.apply_update(m2,f2,root,yes=True),[THEME])
    self.assertEqual(target.read_bytes(),b"custom")
    self.assertEqual(Path(str(target)+".citronos-new").read_bytes(),b"theme-v2")
+ def test_modified_file_sidecar_tracks_newer_releases(self):
+  m1,f1=make_payload(b"theme-v1")
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp); update.apply_update(m1,f1,root,yes=True)
+   target=root/THEME; target.write_bytes(b"customized")
+   next_commit="e"*40
+   m2,f2=make_payload(b"theme-v2"); m2["commit"]=next_commit; m2["tag"]="darwin-edge-"+next_commit[:12]
+   self.assertEqual(update.apply_update(m2,f2,root,yes=True),[THEME])
+   sidecar=Path(str(target)+".citronos-new")
+   self.assertEqual(sidecar.read_bytes(),b"theme-v2")
+   self.assertFalse(update.update_needed(m2,update.installed_state(root),root))
+   final_commit="f"*40
+   m3,f3=make_payload(b"theme-v3"); m3["commit"]=final_commit; m3["tag"]="darwin-edge-"+final_commit[:12]
+   self.assertEqual(update.apply_update(m3,f3,root,yes=True),[THEME])
+   self.assertEqual(target.read_bytes(),b"customized")
+   self.assertEqual(sidecar.read_bytes(),b"theme-v3")
+   self.assertFalse(update.update_needed(m3,update.installed_state(root),root))
  def test_refuses_symlink_parent(self):
   with tempfile.TemporaryDirectory() as tmp,tempfile.TemporaryDirectory() as outside:
    root=Path(tmp); (root/"Library").symlink_to(outside,target_is_directory=True)

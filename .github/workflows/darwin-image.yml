@@ -82,19 +82,44 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
-      - name: Build GitHub update bundle
-        run: bash distro/darwin/make-update.sh --commit "$GITHUB_SHA" --branch "$GITHUB_REF_NAME" --version 4.0 --native-settings-dir "$RUNNER_TEMP/citronos-native-settings" --output-dir "$RUNNER_TEMP/citronos-darwin-update"
+      - name: Build backward-compatible updater migration
+        run: bash distro/darwin/make-update.sh --commit "$GITHUB_SHA" --branch "$GITHUB_REF_NAME" --version 4.0 --tag-prefix darwin-edge --output-dir "$RUNNER_TEMP/citronos-darwin-compat"
 
-      - name: Publish the tested Darwin update
+      - name: Build native Settings payload
+        run: bash distro/darwin/make-update.sh --commit "$GITHUB_SHA" --branch "$GITHUB_REF_NAME" --version 4.0 --tag-prefix darwin-native --native-settings-dir "$RUNNER_TEMP/citronos-native-settings" --output-dir "$RUNNER_TEMP/citronos-darwin-native"
+
+      - name: Publish backward-compatible and native updates
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           short="$(echo "$GITHUB_SHA" | cut -c1-12)"
-          tag="darwin-edge-$short"
-          archive="$RUNNER_TEMP/citronos-darwin-update/citronos-darwin-update-$short.tar.gz"
-          manifest="$RUNNER_TEMP/citronos-darwin-update/citronos-darwin-update-$short.json"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" "$archive" "$manifest" --clobber
+
+          # Older updater versions understand darwin-edge but not darwin-native.
+          # This first release updates the updater without paths older clients reject.
+          edge_tag="darwin-edge-$short"
+          edge_dir="$RUNNER_TEMP/citronos-darwin-compat"
+          edge_archive="$edge_dir/citronos-darwin-update-$short.tar.gz"
+          edge_manifest="$edge_dir/citronos-darwin-update-$short.json"
+          if gh release view "$edge_tag" >/dev/null 2>&1; then
+            gh release upload "$edge_tag" "$edge_archive" "$edge_manifest" --clobber
           else
-            gh release create "$tag" "$archive" "$manifest" --title "CitronOS Darwin Edge $short" --notes "Tested CitronOS Darwin managed-layer update from commit $GITHUB_SHA. Built from darwin/citronos." --prerelease --target "$GITHUB_SHA"
+            gh release create "$edge_tag" "$edge_archive" "$edge_manifest" \
+              --title "CitronOS Darwin Compatibility $short" \
+              --notes "Compatibility update for existing CitronOS Darwin updater clients. It updates the updater and managed theme layer; older clients intentionally do not see the separate native Settings payload." \
+              --prerelease --target "$GITHUB_SHA"
+          fi
+
+          # New updater versions understand this tag and install the three
+          # native Settings executables after the compatibility update.
+          native_tag="darwin-native-$short"
+          native_dir="$RUNNER_TEMP/citronos-darwin-native"
+          native_archive="$native_dir/citronos-darwin-update-$short.tar.gz"
+          native_manifest="$native_dir/citronos-darwin-update-$short.json"
+          if gh release view "$native_tag" >/dev/null 2>&1; then
+            gh release upload "$native_tag" "$native_archive" "$native_manifest" --clobber
+          else
+            gh release create "$native_tag" "$native_archive" "$native_manifest" \
+              --title "CitronOS Darwin Settings $short" \
+              --notes "Native AppKit Software Update pane and administrator-authorized helper executables, built from commit $GITHUB_SHA." \
+              --prerelease --target "$GITHUB_SHA"
           fi
