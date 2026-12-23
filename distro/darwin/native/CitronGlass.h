@@ -1,4 +1,5 @@
 #import <AppKit/AppKit.h>
+#import <AppKit/NSButton.h>
 
 typedef NS_ENUM(NSInteger, CitronGlassMaterial) {
     CitronGlassMaterialClear = 0,
@@ -15,4 +16,15 @@ typedef NS_ENUM(NSInteger, CitronGlassMaterial) {
 @property(nonatomic, assign) CitronGlassMaterial material;
 @property(nonatomic, assign) CGFloat cornerRadius;
 @property(nonatomic, retain) NSColor *tintColor;
+@end
+
+/* A real AppKit control: retains native keyboard, focus and accessibility behavior. */
+@interface CitronGlassButton : NSButton {
+    CitronGlassMaterial _glassMaterial;
+    CGFloat _glassCornerRadius;
+    NSColor *_glassTintColor;
+}
+@property(nonatomic, assign) CitronGlassMaterial glassMaterial;
+@property(nonatomic, assign) CGFloat glassCornerRadius;
+@property(nonatomic, retain) NSColor *glassTintColor;
 @end

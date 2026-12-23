@@ -73,6 +73,11 @@ class DockPatcherTests(unittest.TestCase):
             self.assertIn("for f in main.m CitronGlass.m; do", (nix_dir / "dock.nix").read_text())
             self.assertIn("@interface CitronLaunchpadContent : CitronGlassView", updated)
             self.assertIn("[self setMaterial:CitronGlassMaterialClear]", updated)
+            glass_header = (dock / "CitronGlass.h").read_text(encoding="utf-8")
+            glass_impl = (dock / "CitronGlass.m").read_text(encoding="utf-8")
+            self.assertIn("@interface CitronGlassButton : NSButton", glass_header)
+            self.assertIn("CitronGlassDrawSurface", glass_impl)
+            self.assertIn("[self setFocusRingType:NSFocusRingTypeExterior]", glass_impl)
 
     def test_refuses_an_unexpected_upstream_revision(self):
         with tempfile.TemporaryDirectory() as tmp:
