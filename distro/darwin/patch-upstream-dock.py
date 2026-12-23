@@ -312,6 +312,19 @@ LAUNCHPAD_METHODS = r"""
 """
 
 
+# Apply the shared glass material to the Launchpad content class before it is
+# inserted into upstream main.m (the class itself lives in this patch payload).
+LAUNCHPAD_CLASSES = LAUNCHPAD_CLASSES.replace(
+    "@interface CitronLaunchpadContent : NSView {",
+    "@interface CitronLaunchpadContent : CitronGlassView {")
+LAUNCHPAD_CLASSES = LAUNCHPAD_CLASSES.replace(
+    "    if ((self = [super initWithFrame:frame]) != nil) {\n        _owner = owner;\n        CGFloat width = NSWidth(frame), height = NSHeight(frame);",
+    "    if ((self = [super initWithFrame:frame]) != nil) {\n        [self setMaterial:CitronGlassMaterialClear];\n        [self setCornerRadius:26];\n        [self setTintColor:[NSColor colorWithCalibratedRed:0.50 green:0.84 blue:0.22 alpha:0.10]];\n        _owner = owner;\n        CGFloat width = NSWidth(frame), height = NSHeight(frame);")
+LAUNCHPAD_CLASSES = LAUNCHPAD_CLASSES.replace(
+    "    BOOL dark = [[NSAppearance currentDrawingAppearance] _isDark];\n    NSRect bounds = [self bounds];\n    NSBezierPath *panel = [NSBezierPath bezierPathWithRoundedRect:NSInsetRect(bounds, 0.5, 0.5) xRadius:25 yRadius:25];\n    [(dark ? [NSColor colorWithCalibratedWhite:0.08 alpha:0.93] : [NSColor colorWithCalibratedWhite:1 alpha:0.92]) setFill];\n    [panel fill];\n    [(dark ? [NSColor colorWithCalibratedWhite:1 alpha:0.14] : [NSColor colorWithCalibratedWhite:0 alpha:0.09]) setStroke];\n    [panel setLineWidth:1];\n    [panel stroke];",
+    "    [super drawRect:dirty];")
+
+
 
 def replace_once(path: pathlib.Path, old: str, new: str) -> None:
     source = path.read_text(encoding="utf-8")
@@ -389,15 +402,6 @@ def main() -> int:
     replace_once(main_source,
         '#import "PDDesktopPicture.h"\n',
         '#import "PDDesktopPicture.h"\n#import "CitronGlass.h"\n')
-    replace_once(main_source,
-        '@interface CitronLaunchpadContent : NSView {\n',
-        '@interface CitronLaunchpadContent : CitronGlassView {\n')
-    replace_once(main_source,
-        '    if ((self = [super initWithFrame:frame]) != nil) {\n        _owner = owner;\n        CGFloat width = NSWidth(frame), height = NSHeight(frame);\n',
-        '    if ((self = [super initWithFrame:frame]) != nil) {\n        [self setMaterial:CitronGlassMaterialClear];\n        [self setCornerRadius:26];\n        [self setTintColor:[NSColor colorWithCalibratedRed:0.50 green:0.84 blue:0.22 alpha:0.10]];\n        _owner = owner;\n        CGFloat width = NSWidth(frame), height = NSHeight(frame);\n')
-    replace_once(main_source,
-        '    BOOL dark = [[NSAppearance currentDrawingAppearance] _isDark];\n    NSRect bounds = [self bounds];\n    NSBezierPath *panel = [NSBezierPath bezierPathWithRoundedRect:NSInsetRect(bounds, 0.5, 0.5) xRadius:25 yRadius:25];\n    [(dark ? [NSColor colorWithCalibratedWhite:0.08 alpha:0.93] : [NSColor colorWithCalibratedWhite:1 alpha:0.92]) setFill];\n    [panel fill];\n    [(dark ? [NSColor colorWithCalibratedWhite:1 alpha:0.14] : [NSColor colorWithCalibratedWhite:0 alpha:0.09]) setStroke];\n    [panel setLineWidth:1];\n    [panel stroke];\n',
-        '    [super drawRect:dirty];\n')
     replace_once(main_source,
         '@interface DockController : NSObject <DockBarDelegate> {\n',
         LAUNCHPAD_CLASSES + '@interface DockController : NSObject <DockBarDelegate, CitronLaunchpadDelegate> {\n')
