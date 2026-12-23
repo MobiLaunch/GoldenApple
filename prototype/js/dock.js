@@ -12,7 +12,8 @@ export function initDock() {
   const dock = document.getElementById("dock");
   dock.classList.add("glass");
   const tip = h("div.dock-tip.glass-menu", { hidden: true });
-  document.getElementById("desktop").append(tip);
+  // Fixed tooltip coordinates are viewport-relative; keep it outside transformed desktop layers.
+  document.body.append(tip);
   let base = [];          // un-magnified centres, captured on mouseenter
   let mouseX = null;
   let tipAnchor = null;

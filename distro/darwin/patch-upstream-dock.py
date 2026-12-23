@@ -336,7 +336,7 @@ LAUNCHPAD_CLASSES = LAUNCHPAD_CLASSES.replace(
     "    if ((self = [super initWithFrame:frame]) != nil) {\n        [self setMaterial:CitronGlassMaterialClear];\n        [self setCornerRadius:26];\n        [self setTintColor:[NSColor colorWithCalibratedRed:0.50 green:0.84 blue:0.22 alpha:0.10]];\n        _owner = owner;\n        CGFloat width = NSWidth(frame), height = NSHeight(frame);")
 LAUNCHPAD_CLASSES = LAUNCHPAD_CLASSES.replace(
     "    BOOL dark = [[NSAppearance currentDrawingAppearance] _isDark];\n    NSRect bounds = [self bounds];\n    NSBezierPath *panel = [NSBezierPath bezierPathWithRoundedRect:NSInsetRect(bounds, 0.5, 0.5) xRadius:25 yRadius:25];\n    [(dark ? [NSColor colorWithCalibratedWhite:0.08 alpha:0.93] : [NSColor colorWithCalibratedWhite:1 alpha:0.92]) setFill];\n    [panel fill];\n    [(dark ? [NSColor colorWithCalibratedWhite:1 alpha:0.14] : [NSColor colorWithCalibratedWhite:0 alpha:0.09]) setStroke];\n    [panel setLineWidth:1];\n    [panel stroke];",
-    "    [super drawRect:dirty];")
+    "    BOOL dark = [[NSAppearance currentDrawingAppearance] _isDark];\\n    [super drawRect:dirty];")
 
 
 

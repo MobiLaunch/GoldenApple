@@ -76,9 +76,12 @@ await scenario("dock labels stay above magnified icons", "?quiet&open=", async (
       const tip = document.querySelector('.dock-tip');
       const tile = document.querySelector('.dock-item[data-app="settings"]');
       const t = tip.getBoundingClientRect(), r = tile.getBoundingClientRect();
-      return { hidden: tip.hidden, left: t.left, right: t.right, top: t.top, bottom: t.bottom, iconTop: r.top, width: innerWidth };
+      return { hidden: tip.hidden, parentIsBody: tip.parentElement === document.body,
+        position: getComputedStyle(tip).position, left: t.left, right: t.right,
+        top: t.top, bottom: t.bottom, iconTop: r.top, width: innerWidth };
     });
-    if (bounds.hidden || bounds.left < 0 || bounds.right > bounds.width || bounds.top < 0 || bounds.bottom > bounds.iconTop)
+    if (bounds.hidden || !bounds.parentIsBody || bounds.position !== "fixed" ||
+        bounds.left < 0 || bounds.right > bounds.width || bounds.top < 0 || bounds.bottom > bounds.iconTop)
       throw new Error(`dock label clips or overlaps: ${JSON.stringify(bounds)}`);
     await p.mouse.move(10, 100);
   }
