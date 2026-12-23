@@ -25,6 +25,7 @@ MANAGED={
  "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak-large.png",
  "System/Library/CoreServices/Dock.app/Contents/MacOS/Dock",
  "System/Library/CoreServices/Dock.app/Contents/Resources/applications.png",
+ "System/Library/CoreServices/MenuBar.app/Contents/MacOS/MenuBar",
  "Library/Application Support/CitronOS/Edition.plist",
  "etc/citronos-darwin-release",
  "usr/local/libexec/citronos-darwin-update.py",
@@ -34,7 +35,8 @@ EXECUTABLES={"usr/local/libexec/citronos-darwin-update.py","usr/local/bin/citron
  "Applications/Settings.app/Contents/MacOS/Settings", 
  "Applications/.PDSettings.app/Contents/MacOS/pdsettings", 
  "Applications/.PDSettings.app/Contents/XPCServices/org.puredarwin.settings.system.xpc/Contents/MacOS/org.puredarwin.settings.system",
- "System/Library/CoreServices/Dock.app/Contents/MacOS/Dock"}
+ "System/Library/CoreServices/Dock.app/Contents/MacOS/Dock",
+ "System/Library/CoreServices/MenuBar.app/Contents/MacOS/MenuBar"}
 ADOPT_EXISTING={
  "Applications/Settings.app/Contents/MacOS/Settings",
  "Applications/.PDSettings.app/Contents/MacOS/pdsettings",
@@ -44,6 +46,7 @@ ADOPT_EXISTING={
  "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak-large.png",
  "System/Library/CoreServices/Dock.app/Contents/MacOS/Dock",
  "System/Library/CoreServices/Dock.app/Contents/Resources/applications.png",
+ "System/Library/CoreServices/MenuBar.app/Contents/MacOS/MenuBar",
 }
 COMMIT_RE=re.compile(r"^[0-9a-f]{40}$")
 TAG_RE=re.compile(r"^(darwin-edge|darwin-native)-([0-9a-f]{12})$")

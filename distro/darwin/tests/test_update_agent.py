@@ -74,6 +74,7 @@ class Tests(unittest.TestCase):
    "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak-large.png",
    "System/Library/CoreServices/Dock.app/Contents/MacOS/Dock",
    "System/Library/CoreServices/Dock.app/Contents/Resources/applications.png",
+   "System/Library/CoreServices/MenuBar.app/Contents/MacOS/MenuBar",
   )
   for path in resources:
    self.assertIn(path,update.MANAGED)
@@ -114,7 +115,7 @@ class Tests(unittest.TestCase):
  def test_managed_native_executables_are_allowlisted(self):
   m,f=make_payload(b"theme")
   for path in update.EXECUTABLES:
-   if path.startswith(("Applications/","System/Library/CoreServices/Dock.app/")):
+   if path.startswith(("Applications/","System/Library/CoreServices/Dock.app/","System/Library/CoreServices/MenuBar.app/")):
     m["files"].append({"path":path,"sha256":"1"*64,"size":10,"mode":0o755})
   update.validate_manifest(m)
  def test_status_is_atomic_json_for_settings(self):

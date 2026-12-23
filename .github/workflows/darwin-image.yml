@@ -35,13 +35,14 @@ jobs:
             extra-substituters = https://hydra.lab004.dev
             extra-trusted-public-keys = hydra.lab004.dev-1:gPXVaEarmWgIFDuqmpf+9gXetBCC9jxzkZg+CZ8cC+M=
 
-      - name: Build the patched native PureDarwin Settings and Dock
+      - name: Build the patched native PureDarwin Settings, Dock, and MenuBar
         run: |
           git clone https://github.com/PureDarwin/PureDarwin.git "$RUNNER_TEMP/PureDarwin"
           git -C "$RUNNER_TEMP/PureDarwin" checkout --detach 111aea1a549e8a7df05f2bad6e38790393281016
           git -C "$RUNNER_TEMP/PureDarwin" submodule update --init --recursive
           python3 -I distro/darwin/patch-upstream-settings.py --source "$RUNNER_TEMP/PureDarwin"
           python3 -I distro/darwin/patch-upstream-dock.py --source "$RUNNER_TEMP/PureDarwin" --icon distro/darwin/assets/citronos-applications.svg
+          python3 -I distro/darwin/patch-upstream-menubar.py --source "$RUNNER_TEMP/PureDarwin"
           build_with_log() {
             label="$1"
             shift
@@ -57,6 +58,7 @@ jobs:
           }
           build_with_log settings nix build -L "$RUNNER_TEMP/PureDarwin#legacyPackages.x86_64-linux.pd.x86_64.settings" --out-link "$RUNNER_TEMP/citronos-native-settings"
           build_with_log dock nix build -L "$RUNNER_TEMP/PureDarwin#legacyPackages.x86_64-linux.pd.x86_64.dock" --out-link "$RUNNER_TEMP/citronos-native-dock"
+          build_with_log menubar nix build -L "$RUNNER_TEMP/PureDarwin#legacyPackages.x86_64-linux.pd.x86_64.menubar" --out-link "$RUNNER_TEMP/citronos-native-menubar"
       - name: Install image tools
         run: |
           sudo apt-get update -q
@@ -71,16 +73,17 @@ jobs:
           python3 -I distro/darwin/tests/test_darwin_branding.py
           python3 -I distro/darwin/tests/test_patch_upstream_dock.py
           python3 -I distro/darwin/tests/test_patch_upstream_settings.py
+          python3 -I distro/darwin/tests/test_patch_upstream_menubar.py
           bash -n distro/darwin/build-image.sh
           bash -n distro/darwin/boot-vm.sh
           bash -n distro/darwin/make-update.sh
           bash -n distro/darwin/install-updater.sh
           bash -n distro/darwin/install-branding.sh
-          python3 -m py_compile distro/darwin/configure-first-boot.py distro/darwin/update-agent.py distro/darwin/patch-upstream-settings.py distro/darwin/patch-upstream-dock.py distro/darwin/record-installed-state.py distro/darwin/tests/test_darwin_branding.py distro/darwin/tests/test_patch_upstream_dock.py distro/darwin/tests/validate-theme.py distro/darwin/tests/test_first_boot.py distro/darwin/tests/test_update_agent.py
+          python3 -m py_compile distro/darwin/configure-first-boot.py distro/darwin/update-agent.py distro/darwin/patch-upstream-settings.py distro/darwin/patch-upstream-dock.py distro/darwin/patch-upstream-menubar.py distro/darwin/record-installed-state.py distro/darwin/tests/test_darwin_branding.py distro/darwin/tests/test_patch_upstream_dock.py distro/darwin/tests/test_patch_upstream_menubar.py distro/darwin/tests/validate-theme.py distro/darwin/tests/test_first_boot.py distro/darwin/tests/test_update_agent.py
 
       - name: Build CitronOS Darwin disk image
         run: |
-          sudo env CITRONOS_BUILD_COMMIT="$GITHUB_SHA" CITRONOS_BUILD_BRANCH="$GITHUB_REF_NAME" bash distro/darwin/build-image.sh --native-settings-dir "$RUNNER_TEMP/citronos-native-settings" --native-dock-dir "$RUNNER_TEMP/citronos-native-dock" --output-dir "$GITHUB_WORKSPACE/out/darwin" --work-dir "$RUNNER_TEMP/citronos-darwin-build"
+          sudo env CITRONOS_BUILD_COMMIT="$GITHUB_SHA" CITRONOS_BUILD_BRANCH="$GITHUB_REF_NAME" bash distro/darwin/build-image.sh --native-settings-dir "$RUNNER_TEMP/citronos-native-settings" --native-dock-dir "$RUNNER_TEMP/citronos-native-dock" --native-menubar-dir "$RUNNER_TEMP/citronos-native-menubar" --output-dir "$GITHUB_WORKSPACE/out/darwin" --work-dir "$RUNNER_TEMP/citronos-darwin-build"
           sudo chown -R "$USER:$USER" "$GITHUB_WORKSPACE/out"
 
       - name: Verify output artifact
@@ -105,7 +108,7 @@ jobs:
         run: bash distro/darwin/make-update.sh --commit "$GITHUB_SHA" --branch "$GITHUB_REF_NAME" --version 4.0 --tag-prefix darwin-edge --output-dir "$RUNNER_TEMP/citronos-darwin-compat"
 
       - name: Build native Settings, Dock, and MenuBar payload
-        run: bash distro/darwin/make-update.sh --commit "$GITHUB_SHA" --branch "$GITHUB_REF_NAME" --version 4.0 --tag-prefix darwin-native --native-settings-dir "$RUNNER_TEMP/citronos-native-settings" --native-dock-dir "$RUNNER_TEMP/citronos-native-dock" --output-dir "$RUNNER_TEMP/citronos-darwin-native"
+        run: bash distro/darwin/make-update.sh --commit "$GITHUB_SHA" --branch "$GITHUB_REF_NAME" --version 4.0 --tag-prefix darwin-native --native-settings-dir "$RUNNER_TEMP/citronos-native-settings" --native-dock-dir "$RUNNER_TEMP/citronos-native-dock" --native-menubar-dir "$RUNNER_TEMP/citronos-native-menubar" --output-dir "$RUNNER_TEMP/citronos-darwin-native"
 
       - name: Publish backward-compatible and native updates
         env:

@@ -21,6 +21,7 @@ work_dir=""
 keep_raw=0
 native_settings_dir=""
 native_dock_dir=""
+native_menubar_dir=""
 
 usage() {
   cat <<'EOF'
@@ -34,6 +35,7 @@ Options:
   --work-dir DIR    Retain downloads and intermediate images in DIR.
   --native-settings-dir DIR  Optional compiled PureDarwin Settings.app package output.
   --native-dock-dir DIR      Optional compiled PureDarwin Dock.app package output.
+  --native-menubar-dir DIR   Optional compiled PureDarwin MenuBar.app package output.
   --keep-raw        Keep the uncompressed output .img beside the .img.zst.
   -h, --help        Show this help.
 
@@ -62,6 +64,11 @@ while [[ $# -gt 0 ]]; do
     --native-dock-dir)
       [[ $# -ge 2 ]] || { echo "error: --native-dock-dir needs a path" >&2; exit 2; }
       native_dock_dir="$2"
+      shift 2
+      ;;
+    --native-menubar-dir)
+      [[ $# -ge 2 ]] || { echo "error: --native-menubar-dir needs a path" >&2; exit 2; }
+      native_menubar_dir="$2"
       shift 2
       ;;
     --keep-raw)
@@ -287,6 +294,13 @@ if [[ -n "$native_dock_dir" ]]; then
   install -D -m 0755 "$native_dock_dir/$dock_executable" "$mount_point/$dock_executable"
   install -D -m 0644 "$native_dock_dir/$dock_icon" "$mount_point/$dock_icon"
 fi
+if [[ -n "$native_menubar_dir" ]]; then
+  [[ -d "$native_menubar_dir" ]] || { echo "error: native MenuBar output directory does not exist" >&2; exit 1; }
+  native_menubar_dir="$(cd -- "$native_menubar_dir" && pwd)"
+  menubar_executable="System/Library/CoreServices/MenuBar.app/Contents/MacOS/MenuBar"
+  [[ -f "$native_menubar_dir/$menubar_executable" ]] || { echo "error: native MenuBar executable is missing: $native_menubar_dir/$menubar_executable" >&2; exit 1; }
+  install -D -m 0755 "$native_menubar_dir/$menubar_executable" "$mount_point/$menubar_executable"
+fi
 
 metadata_dir="$mount_point/Library/Application Support/CitronOS"
 mkdir -p "$metadata_dir"
@@ -334,12 +348,12 @@ output_sha="$(sha256sum "$compressed_image" | cut -d ' ' -f 1)"
 printf '%s  %s\n' "$output_sha" "$(basename "$compressed_image")" > "$compressed_image.sha256"
 
 theme_sha="$(sha256sum "$theme_plist" | cut -d ' ' -f 1)"
-python3 - "$manifest" "$compressed_image" "$output_sha" "$theme_sha" "$native_dock_dir" <<'PY'
+python3 - "$manifest" "$compressed_image" "$output_sha" "$theme_sha" "$native_dock_dir" "$native_menubar_dir" <<'PY'
 import json
 import os
 import sys
 
-manifest, image, image_sha, theme_sha, native_dock_dir = sys.argv[1:]
+manifest, image, image_sha, theme_sha, native_dock_dir, native_menubar_dir = sys.argv[1:]
 data = {
     "distribution": "CitronOS Club Soda 4.0 Darwin Edition",
     "architecture": "x86_64",
@@ -376,6 +390,8 @@ data["citronos"]["native_shell"] = {
 }
 if native_dock_dir:
     data["citronos"]["native_shell"]["dock_applications_tile"] = "System/Library/CoreServices/Dock.app/Contents/Resources/applications.png"
+if native_menubar_dir:
+    data["citronos"]["native_shell"]["native_menu_bar"] = "System/Library/CoreServices/MenuBar.app/Contents/MacOS/MenuBar"
 
 with open(manifest, "w", encoding="utf-8") as stream:
     json.dump(data, stream, indent=2, sort_keys=True)
@@ -394,4 +410,5 @@ echo "  Manifest: $manifest"
 echo
 echo "Included: CitronOS AppKit theme, Club Soda wallpaper, native MenuBar branding, and non-destructive first-login appearance defaults."
 if [[ -n "$native_dock_dir" ]]; then echo "Included: native Dock Applications launcher."; fi
+if [[ -n "$native_menubar_dir" ]]; then echo "Included: native MenuBar with shared Liquid Glass popovers."; fi
 echo "The native desktop shell and first-party application ports remain in development."
