@@ -23,6 +23,7 @@ REQUIRED = [
     "usr/local/bin/citronos-update",
 ]
 NATIVE = [
+    "System/Library/CoreServices/MenuBar.app/Contents/MacOS/MenuBar",
     "System/Library/CoreServices/Dock.app/Contents/MacOS/Dock",
     "System/Library/CoreServices/Dock.app/Contents/Resources/applications.png",
     "Applications/Settings.app/Contents/MacOS/Settings",
