@@ -61,7 +61,7 @@ class FirstBootDefaults(unittest.TestCase):
         )
         self.assertEqual(
             self.read_preferences(home, ".GlobalPreferences"),
-            {"AppleAccentColor": 3, "PDThemeAccentColor": "0.50 0.84 0.22 1"},
+            {"AppleAccentColor": 3},
         )
 
     def test_existing_user_choices_are_never_overwritten(self) -> None:

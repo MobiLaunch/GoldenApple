@@ -18,10 +18,8 @@ DOCK_DEFAULTS: dict[str, Any] = {
     "DesktopPictureMode": "fill",
 }
 GLOBAL_DEFAULTS: dict[str, Any] = {
-    # PureDarwin's login window uses this macOS-compatible accent index.
+    # Verified PureDarwin loginwindow mapping: 3 is the native green accent.
     "AppleAccentColor": 3,
-    # AppKit reads this explicit override from the global preferences domain.
-    "PDThemeAccentColor": "0.50 0.84 0.22 1",
 }
 
 
