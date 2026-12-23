@@ -19,6 +19,7 @@ class DockPatcherTests(unittest.TestCase):
     def test_patches_only_the_pinned_dock_anchors_and_copies_icon(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            (root / ".git").mkdir()
             dock = root / "src/Userspace/Dock"
             resources = dock / "Resources"
             strings_dir = dock / "en.lproj"
@@ -53,8 +54,14 @@ class DockPatcherTests(unittest.TestCase):
             argv = ["patch-upstream-dock.py", "--source", str(root), "--icon", str(icon)]
             with patch.object(sys, "argv", argv), patch.object(
                 patcher.subprocess, "check_output", return_value=EXPECTED + "\n"
-            ):
+            ), patch.object(patcher.subprocess, "run") as git_add:
                 self.assertEqual(patcher.main(), 0)
+            git_add.assert_called_once_with(
+                ["git", "-C", str(root), "add", "-N", "--",
+                 "src/Userspace/Dock/CitronGlass.h",
+                 "src/Userspace/Dock/CitronGlass.m"],
+                check=True,
+            )
             updated = main.read_text(encoding="utf-8")
             self.assertIn('NSLocalizedString(@"Launchpad", @""), @"applications", @"/Applications"', updated)
             self.assertIn('@"CitronApplications" retain', updated)

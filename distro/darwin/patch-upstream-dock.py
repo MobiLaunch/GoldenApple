@@ -438,6 +438,17 @@ def main() -> int:
             raise SystemExit(f"Refusing to overwrite unexpected upstream source: {target_source}")
         shutil.copyfile(source, target_source)
 
+    # Nix flakes snapshot Git-tracked files only. These copied native sources
+    # are intentionally local to the pinned upstream checkout, so mark them
+    # intent-to-add to include their working-tree contents in the flake source.
+    if (root / ".git").exists():
+        subprocess.run(
+            ["git", "-C", str(root), "add", "-N", "--",
+             "src/Userspace/Dock/CitronGlass.h",
+             "src/Userspace/Dock/CitronGlass.m"],
+            check=True,
+        )
+
     target = resources / "applications.svg"
     if target.exists():
         raise SystemExit(f"Refusing to overwrite unexpected upstream resource: {target}")
