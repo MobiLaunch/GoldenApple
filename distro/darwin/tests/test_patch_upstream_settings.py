@@ -18,9 +18,9 @@ class SettingsGlassPatchTests(unittest.TestCase):
         patcher = (ROOT / "distro/darwin/patch-upstream-settings.py").read_text()
         self.assertIn('CitronGlassDrawSurface(box, darkNow(), CitronGlassMaterialRegular', patcher)
         self.assertIn('CitronGlassDrawSurface(b, darkNow(), primary ? CitronGlassMaterialTinted', patcher)
-        self.assertIn('[self hit:b block:^(NSPoint p, BOOL dragging)', patcher)
-        self.assertIn('                action();', patcher)
-        self.assertIn('NSRectFill(NSMakeRect(x + 12, ry, w - 24, 1));', patcher)
+        # Only the capsule paint call is replaced; the upstream hit target and
+        # action block remain intact around that exact source anchor.
+        self.assertIn("replace_once(view, '        drawCapsule(b, primary);'", patcher)
 
     def test_renderer_is_public_and_shared_by_native_controls(self):
         header = (ROOT / "distro/darwin/native/CitronGlass.h").read_text()
