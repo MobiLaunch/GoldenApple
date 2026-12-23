@@ -59,7 +59,8 @@ class DockPatcherTests(unittest.TestCase):
             git_add.assert_called_once_with(
                 ["git", "-C", str(root), "add", "-N", "--",
                  "src/Userspace/Dock/CitronGlass.h",
-                 "src/Userspace/Dock/CitronGlass.m"],
+                 "src/Userspace/Dock/CitronGlass.m",
+                 "src/Userspace/Dock/Resources/applications.svg"],
                 check=True,
             )
             updated = main.read_text(encoding="utf-8")

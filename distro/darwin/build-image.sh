@@ -278,8 +278,11 @@ if [[ -n "$native_dock_dir" ]]; then
   native_dock_dir="$(cd -- "$native_dock_dir" && pwd)"
   dock_executable="System/Library/CoreServices/Dock.app/Contents/MacOS/Dock"
   dock_icon="System/Library/CoreServices/Dock.app/Contents/Resources/applications.png"
-  [[ -f "$native_dock_dir/$dock_executable" && -f "$native_dock_dir/$dock_icon" ]] || {
-    echo "error: native Dock output is missing its executable or Applications icon" >&2; exit 1;
+  [[ -f "$native_dock_dir/$dock_executable" ]] || {
+    echo "error: native Dock executable is missing: $native_dock_dir/$dock_executable" >&2; exit 1;
+  }
+  [[ -f "$native_dock_dir/$dock_icon" ]] || {
+    echo "error: native Dock Applications icon is missing: $native_dock_dir/$dock_icon" >&2; exit 1;
   }
   install -D -m 0755 "$native_dock_dir/$dock_executable" "$mount_point/$dock_executable"
   install -D -m 0644 "$native_dock_dir/$dock_icon" "$mount_point/$dock_icon"
