@@ -7,6 +7,10 @@ typedef NS_ENUM(NSInteger, CitronGlassMaterial) {
     CitronGlassMaterialTinted = 2
 };
 
+/* Shared drawing primitive used by native AppKit views that already own hit-testing. */
+FOUNDATION_EXPORT void CitronGlassDrawSurface(NSRect rect, BOOL dark, CitronGlassMaterial material,
+                                               CGFloat cornerRadius, NSColor *tint, BOOL highlighted);
+
 /* Reusable native CitronOS glass surface. Backdrop blur belongs to the host NSWindow. */
 @interface CitronGlassView : NSView {
     CitronGlassMaterial _material;

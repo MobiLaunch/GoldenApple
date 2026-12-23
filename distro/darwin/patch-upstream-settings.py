@@ -37,6 +37,22 @@ def main() -> int:
     service = settings / "settings-service.c"
     if not settings.is_dir():
         raise SystemExit(f"PureDarwin Settings source not found: {settings}")
+    # Reuse the exact native glass renderer already built into the Dock.
+    # Nix's flake source is Git-filtered, so stage both copied files explicitly.
+    glass_root = pathlib.Path(__file__).resolve().parent / "native"
+    shutil.copyfile(glass_root / "CitronGlass.h", settings / "CitronGlass.h")
+    shutil.copyfile(glass_root / "CitronGlass.m", settings / "CitronGlass.m")
+    nix_settings = root / "nix/pkgs/apps/settings.nix"
+    replace_once(nix_settings,
+        "for f in main.m SettingsView.m SettingsData.m AccountSheet.m SoundPane.m pdwifi.c PDWiFiUI.m pdaccounts_client.c pdsys.c amdgpu_ids.c; do",
+        "for f in main.m SettingsView.m CitronGlass.m SettingsData.m AccountSheet.m SoundPane.m pdwifi.c PDWiFiUI.m pdaccounts_client.c pdsys.c amdgpu_ids.c; do")
+    if (root / ".git").exists():
+        subprocess.run(
+            ["git", "-C", str(root), "add", "-N", "--",
+             "src/Userspace/Settings/CitronGlass.h",
+             "src/Userspace/Settings/CitronGlass.m"],
+            check=True,
+        )
     sha = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
     if sha != EXPECTED_UPSTREAM:
         raise SystemExit(f"Expected PureDarwin {EXPECTED_UPSTREAM}, found {sha}")
@@ -129,6 +145,24 @@ run_citronos_update(const char *key, const char *value)
         '};')
 
     view = settings / "SettingsView.m"
+    replace_once(view, '#import "SettingsView.h"\\n',
+        '#import "SettingsView.h"\\n#import "CitronGlass.h"\\n')
+
+    # Settings cards and row actions share the Dock's native material renderer.
+    replace_once(view,
+        '    [(darkNow() ? [NSColor colorWithCalibratedWhite:1 alpha:0.06] : rgba(80, 50, 30, 0.1)) setFill];\\n'
+        '    [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(box, -1, -1) xRadius:CARD_R + 1 yRadius:CARD_R + 1] fill];\\n'
+        '    [surface() setFill];\\n'
+        '    [[NSBezierPath bezierPathWithRoundedRect:box xRadius:CARD_R yRadius:CARD_R] fill];',
+        '    CitronGlassDrawSurface(box, darkNow(), CitronGlassMaterialRegular, 16.0, nil, NO);')
+    replace_once(view,
+        '            [rgb(0xf0, 0xeb, 0xe6) setFill];\\n'
+        '            NSRectFill(NSMakeRect(x + 12, ry, w - 24, 1));',
+        '            [(darkNow() ? rgba(255, 255, 255, 0.13) : rgba(48, 64, 40, 0.10)) setFill];\\n'
+        '            NSRectFill(NSMakeRect(x + 12, ry, w - 24, 1));')
+    replace_once(view, '        drawCapsule(b, primary);',
+        '        CitronGlassDrawSurface(b, darkNow(), primary ? CitronGlassMaterialTinted : CitronGlassMaterialRegular,\\n'
+        '                              11.0, primary ? [accent() colorWithAlphaComponent:0.18] : nil, NO);')
     sections_anchor = (
         '                         @[ @\"session\", NSLocalizedString(@\"Session\", @\"\"), NSLocalizedString(@\"Compositor and windows\", @\"\"), @\"pref-software\" ] ] ],'
     )

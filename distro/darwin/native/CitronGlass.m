@@ -1,6 +1,6 @@
 #import "CitronGlass.h"
 
-static void CitronGlassDrawSurface(NSRect rect, BOOL dark, CitronGlassMaterial material,
+void CitronGlassDrawSurface(NSRect rect, BOOL dark, CitronGlassMaterial material,
                                    CGFloat cornerRadius, NSColor *tint, BOOL highlighted)
 {
     NSRect bounds = NSInsetRect(rect, 0.5, 0.5);

@@ -32,7 +32,7 @@ Glass-HQ captures HTML paint order and uses WebGL2 to compose backdrop tiles, re
 
 `CitronGlassView` is the shared AppKit base for panels and grouped surfaces. `CitronGlassButton` is a real `NSButton` subclass with the same material renderer, native activation, focus ring and keyboard/accessibility behavior. Controls compose the shared renderer rather than implementing unrelated blur and tint. Its host window owns backdrop blur; the view owns material, tint, radius, specular edge and interior treatment. A control remains a real AppKit control for focus, keyboard navigation, accessibility and activation.
 
-Initial adoption is the searchable Launchpad panel, with `CitronGlassButton` available for the next native control pass. Next consumers are Dock popovers, Menu Bar menus, Control Center and Settings sheets. Each surface must be checked in light/dark appearance, with Reduce Transparency, at VM resolution and at different display scales.
+Initial adoption includes the searchable Launchpad panel and Settings grouped cards/action rows. Settings keeps its existing custom hit-testing and action blocks while sharing the Dock renderer. `CitronGlassButton` remains available for native controls that can use a real NSButton. Next consumers are Dock popovers, Menu Bar menus and Control Center. Each surface must be checked in light/dark appearance, with Reduce Transparency, at VM resolution and at different display scales.
 
 ## Fidelity and limitations
 

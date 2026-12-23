@@ -70,6 +70,7 @@ jobs:
           python3 -I distro/darwin/tests/test_update_agent.py
           python3 -I distro/darwin/tests/test_darwin_branding.py
           python3 -I distro/darwin/tests/test_patch_upstream_dock.py
+          python3 -I distro/darwin/tests/test_patch_upstream_settings.py
           bash -n distro/darwin/build-image.sh
           bash -n distro/darwin/boot-vm.sh
           bash -n distro/darwin/make-update.sh
