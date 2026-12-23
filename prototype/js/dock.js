@@ -114,8 +114,15 @@ export function initDock() {
     const r = tipAnchor.getBoundingClientRect();
     const half = tip.offsetWidth / 2;
     tip.style.left = `${Math.max(half + 8, Math.min(innerWidth - half - 8, r.left + r.width / 2))}px`;
-    tip.style.top = `${Math.max(8, r.top - tip.offsetHeight - 10)}px`;
+    tip.style.top = `${Math.max(8, r.top - tip.offsetHeight - 12)}px`;
   }
+  // Reposition after the Dock's width/height spring settles; the final tile
+  // bounds can differ from the last animation-frame measurement.
+  dock.addEventListener("transitionend", (event) => {
+    if (event.target.classList.contains("dock-item") &&
+        (event.propertyName === "width" || event.propertyName === "height"))
+      positionTip();
+  });
 
   function menu(el, id) {
     const r = el.getBoundingClientRect();
