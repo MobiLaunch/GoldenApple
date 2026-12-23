@@ -29,6 +29,7 @@ jobs:
           bash -n distro/darwin/install-theme.sh
           bash -n distro/darwin/install-updater.sh
           bash -n distro/darwin/make-update.sh
+          bash -n distro/darwin/install-branding.sh
 
       - name: Validate plist against documented PureDarwin theme keys
         run: python3 -I distro/darwin/tests/validate-theme.py
@@ -37,7 +38,8 @@ jobs:
         run: |
           python3 -I distro/darwin/tests/test_first_boot.py
           python3 -I distro/darwin/tests/test_update_agent.py
-          python3 -m py_compile distro/darwin/update-agent.py distro/darwin/patch-upstream-settings.py
+          python3 -I distro/darwin/tests/test_darwin_branding.py
+          python3 -m py_compile distro/darwin/update-agent.py distro/darwin/patch-upstream-settings.py distro/darwin/record-installed-state.py distro/darwin/tests/test_darwin_branding.py
 
       - name: Check image builder syntax
         run: bash -n distro/darwin/build-image.sh
