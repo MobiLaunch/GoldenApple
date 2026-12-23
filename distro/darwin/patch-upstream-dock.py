@@ -147,6 +147,7 @@ LAUNCHPAD_CLASSES = r"""
 @interface CitronLaunchpadContent : NSView {
     id<CitronLaunchpadDelegate> _owner;
     CitronLaunchpadSearchField *_search;
+    CitronGlassButton *_closeButton;
     NSScrollView *_scroll;
     CitronLaunchpadGrid *_grid;
 }
@@ -162,12 +163,24 @@ LAUNCHPAD_CLASSES = r"""
     if ((self = [super initWithFrame:frame]) != nil) {
         _owner = owner;
         CGFloat width = NSWidth(frame), height = NSHeight(frame);
-        _search = [[CitronLaunchpadSearchField alloc] initWithFrame:NSMakeRect(width - MIN(315, width - 64) - 32, 28, MIN(315, width - 64), 34)];
+        CGFloat searchWidth = MIN(315, width - 106);
+        _search = [[CitronLaunchpadSearchField alloc] initWithFrame:NSMakeRect(width - searchWidth - 74, 28, searchWidth, 34)];
         [_search setOwner:owner];
         [_search setPlaceholderString:@"Search apps"];
         [_search setFont:[NSFont systemFontOfSize:13]];
         [_search setDelegate:(id)self];
         [self addSubview:_search];
+
+        _closeButton = [[CitronGlassButton alloc] initWithFrame:NSMakeRect(width - 58, 28, 32, 32)];
+        [_closeButton setTitle:@"×"];
+        [_closeButton setFont:[NSFont systemFontOfSize:18 weight:NSFontWeightMedium]];
+        [_closeButton setToolTip:@"Close Launchpad"];
+        [_closeButton setTarget:owner];
+        [_closeButton setAction:@selector(closeLaunchpad)];
+        [_closeButton setGlassMaterial:CitronGlassMaterialTinted];
+        [_closeButton setGlassCornerRadius:16];
+        [_closeButton setGlassTintColor:[NSColor colorWithCalibratedRed:0.50 green:0.84 blue:0.22 alpha:0.12]];
+        [self addSubview:_closeButton];
 
         _scroll = [[NSScrollView alloc] initWithFrame:NSMakeRect(26, 92, width - 52, height - 112)];
         [_scroll setBorderType:NSNoBorder];
@@ -184,6 +197,7 @@ LAUNCHPAD_CLASSES = r"""
 - (void)dealloc
 {
     [_search release];
+    [_closeButton release];
     [_scroll release];
     [_grid release];
     [super dealloc];

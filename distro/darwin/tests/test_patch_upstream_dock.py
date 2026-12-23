@@ -78,6 +78,9 @@ class DockPatcherTests(unittest.TestCase):
             self.assertIn("@interface CitronGlassButton : NSButton", glass_header)
             self.assertIn("CitronGlassDrawSurface", glass_impl)
             self.assertIn("[self setFocusRingType:NSFocusRingTypeExterior]", glass_impl)
+            self.assertIn("CitronGlassButton *_closeButton", updated)
+            self.assertIn("[_closeButton setAction:@selector(closeLaunchpad)]", updated)
+            self.assertIn("[_closeButton setGlassMaterial:CitronGlassMaterialTinted]", updated)
 
     def test_refuses_an_unexpected_upstream_revision(self):
         with tempfile.TemporaryDirectory() as tmp:
