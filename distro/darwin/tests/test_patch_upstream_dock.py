@@ -48,7 +48,7 @@ class DockPatcherTests(unittest.TestCase):
             ):
                 self.assertEqual(patcher.main(), 0)
             updated = main.read_text(encoding="utf-8")
-            self.assertIn('@"Applications", @"applications", @"/Applications"', updated)
+            self.assertIn('NSLocalizedString(@"Applications", @""), @"applications", @"/Applications"', updated)
             self.assertIn('@"CitronApplications" retain', updated)
             self.assertIn('openFile:item->path withApplication:', updated)
             self.assertIn('menuItem(menu, NSLocalizedString(@"Open", @""), @selector(openItem:)', updated)
