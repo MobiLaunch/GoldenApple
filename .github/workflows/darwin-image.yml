@@ -47,9 +47,10 @@ jobs:
 
       - name: Verify output artifact
         run: |
-          zstd --test out/darwin/*.img.zst
-          sha256sum --check out/darwin/*.img.zst.sha256
-          python3 -m json.tool out/darwin/build-manifest.json
+          cd out/darwin
+          zstd --test ./*.img.zst
+          sha256sum --check ./*.img.zst.sha256
+          python3 -m json.tool build-manifest.json
 
       - name: Upload CitronOS Darwin image
         uses: actions/upload-artifact@v4
