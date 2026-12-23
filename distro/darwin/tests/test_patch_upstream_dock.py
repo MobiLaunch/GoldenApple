@@ -24,6 +24,9 @@ class DockPatcherTests(unittest.TestCase):
             strings_dir = dock / "en.lproj"
             resources.mkdir(parents=True)
             strings_dir.mkdir()
+            nix_dir = root / "nix/pkgs/apps"
+            nix_dir.mkdir(parents=True)
+            (nix_dir / "dock.nix").write_text("    for f in main.m; do\\n", encoding="utf-8")
             main = dock / "main.m"
             main.write_text(
                 '        @[ NSLocalizedString(@"Files", @""), @"files", @"/System/Library/CoreServices/Finder.app" ],\n'
@@ -64,6 +67,11 @@ class DockPatcherTests(unittest.TestCase):
             self.assertIn('@"/Applications" ])', updated)
             self.assertIn('"Launchpad" = "Launchpad";', strings.read_text(encoding="utf-8"))
             self.assertEqual((resources / "applications.svg").read_text(), icon.read_text())
+            self.assertTrue((dock / "CitronGlass.h").is_file())
+            self.assertTrue((dock / "CitronGlass.m").is_file())
+            self.assertIn("for f in main.m CitronGlass.m; do", (nix_dir / "dock.nix").read_text())
+            self.assertIn("@interface CitronLaunchpadContent : CitronGlassView", updated)
+            self.assertIn("[self setMaterial:CitronGlassMaterialClear]", updated)
 
     def test_refuses_an_unexpected_upstream_revision(self):
         with tempfile.TemporaryDirectory() as tmp:

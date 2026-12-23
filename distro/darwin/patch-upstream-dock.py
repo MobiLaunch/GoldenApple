@@ -325,6 +325,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", required=True, help="Pinned PureDarwin checkout root")
     parser.add_argument("--icon", required=True, type=pathlib.Path, help="CitronOS Applications tile SVG")
+    parser.add_argument("--glass-dir", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent / "native", help="CitronOS native glass source directory")
     args = parser.parse_args()
     root = pathlib.Path(args.source).resolve()
     dock = root / "src/Userspace/Dock"
@@ -338,6 +339,13 @@ def main() -> int:
         raise SystemExit(f"Expected PureDarwin {EXPECTED_UPSTREAM}, found {sha}")
     if not args.icon.is_file():
         raise SystemExit(f"CitronOS Applications icon is missing: {args.icon}")
+    glass_header = args.glass_dir / "CitronGlass.h"
+    glass_implementation = args.glass_dir / "CitronGlass.m"
+    if not glass_header.is_file() or not glass_implementation.is_file():
+        raise SystemExit(f"CitronOS native glass sources are incomplete: {args.glass_dir}")
+    nix_dock = root / "nix/pkgs/apps/dock.nix"
+    if not nix_dock.is_file():
+        raise SystemExit(f"Pinned PureDarwin Dock build definition is missing: {nix_dock}")
 
     replace_once(main_source,
         '        @[ NSLocalizedString(@"Files", @""), @"files", @"/System/Library/CoreServices/Finder.app" ],\n',
@@ -379,6 +387,18 @@ def main() -> int:
         '                               @"/Applications/Image Viewer.app", @"/Applications/Utilities/Screenshot.app", @"/Applications/Utilities/Disks.app",\n'
         '                               @"/Applications" ])')
     replace_once(main_source,
+        '#import "PDDesktopPicture.h"\n',
+        '#import "PDDesktopPicture.h"\n#import "CitronGlass.h"\n')
+    replace_once(main_source,
+        '@interface CitronLaunchpadContent : NSView {\n',
+        '@interface CitronLaunchpadContent : CitronGlassView {\n')
+    replace_once(main_source,
+        '    if ((self = [super initWithFrame:frame]) != nil) {\n        _owner = owner;\n        CGFloat width = NSWidth(frame), height = NSHeight(frame);\n',
+        '    if ((self = [super initWithFrame:frame]) != nil) {\n        [self setMaterial:CitronGlassMaterialClear];\n        [self setCornerRadius:26];\n        [self setTintColor:[NSColor colorWithCalibratedRed:0.50 green:0.84 blue:0.22 alpha:0.10]];\n        _owner = owner;\n        CGFloat width = NSWidth(frame), height = NSHeight(frame);\n')
+    replace_once(main_source,
+        '    BOOL dark = [[NSAppearance currentDrawingAppearance] _isDark];\n    NSRect bounds = [self bounds];\n    NSBezierPath *panel = [NSBezierPath bezierPathWithRoundedRect:NSInsetRect(bounds, 0.5, 0.5) xRadius:25 yRadius:25];\n    [(dark ? [NSColor colorWithCalibratedWhite:0.08 alpha:0.93] : [NSColor colorWithCalibratedWhite:1 alpha:0.92]) setFill];\n    [panel fill];\n    [(dark ? [NSColor colorWithCalibratedWhite:1 alpha:0.14] : [NSColor colorWithCalibratedWhite:0 alpha:0.09]) setStroke];\n    [panel setLineWidth:1];\n    [panel stroke];\n',
+        '    [super drawRect:dirty];\n')
+    replace_once(main_source,
         '@interface DockController : NSObject <DockBarDelegate> {\n',
         LAUNCHPAD_CLASSES + '@interface DockController : NSObject <DockBarDelegate, CitronLaunchpadDelegate> {\n')
     replace_once(main_source,
@@ -391,6 +411,15 @@ def main() -> int:
     if "Launchpad" not in strings.read_text(encoding="utf-8"):
         with strings.open("a", encoding="utf-8") as stream:
             stream.write('\n/* CitronOS Launchpad tile. */\n"Launchpad" = "Launchpad";\n')
+    replace_once(nix_dock,
+        "    for f in main.m; do\n",
+        "    for f in main.m CitronGlass.m; do\n")
+    for source, target_name in ((glass_header, "CitronGlass.h"), (glass_implementation, "CitronGlass.m")):
+        target_source = dock / target_name
+        if target_source.exists():
+            raise SystemExit(f"Refusing to overwrite unexpected upstream source: {target_source}")
+        shutil.copyfile(source, target_source)
+
     target = resources / "applications.svg"
     if target.exists():
         raise SystemExit(f"Refusing to overwrite unexpected upstream resource: {target}")
