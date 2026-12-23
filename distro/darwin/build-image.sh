@@ -7,10 +7,12 @@ readonly IMAGE_NAME="puredarwin-wayland-2026.12.1.20261218.1115.111aea1-x86_64.i
 readonly IMAGE_SHA256="f5fa46c6b9d020dc620112a17ca6a8884155ef7126f69f01c43343f9d4d598a7"
 readonly RELEASE_BASE="https://github.com/PureDarwin/PureDarwin/releases/download/$RELEASE_TAG"
 readonly EXPECTED_UPSTREAM_COMMIT="111aea1a549e8a7df05f2bad6e38790393281016"
+readonly CLUB_SODA_GIT_BLOB_SHA1="a859707febc29c9d75434826174cfe6bcc4644f2"
 
 script_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
 repo_root="$(cd -- "$script_dir/../.." && pwd)"
 theme_plist="$script_dir/theme/Default.theme/Info.plist"
+wallpaper_source="$repo_root/themes/wallpapers/club-soda.jpg"
 allowed_signers="$script_dir/vendor/puredarwin-allowed_signers"
 
 output_dir="$repo_root/out/darwin"
@@ -78,12 +80,26 @@ for command_name in curl ssh-keygen sha256sum zstd python3 losetup udevadm blkid
   }
 done
 
-if [[ ! -f "$theme_plist" || ! -f "$allowed_signers" ]]; then
-  echo "error: required theme or pinned PureDarwin signing key is missing" >&2
+if [[ ! -f "$theme_plist" || ! -f "$allowed_signers" || ! -f "$wallpaper_source" ]]; then
+  echo "error: required theme, Club Soda wallpaper, or pinned PureDarwin signing key is missing" >&2
   exit 1
 fi
 
 python3 -I -c 'import plistlib,sys; plistlib.load(open(sys.argv[1],"rb")); print("CitronOS AppKit theme plist: OK")' "$theme_plist"
+python3 -I - "$wallpaper_source" "$CLUB_SODA_GIT_BLOB_SHA1" <<'PY'
+import hashlib
+import pathlib
+import sys
+
+path = pathlib.Path(sys.argv[1])
+expected = sys.argv[2]
+data = path.read_bytes()
+git_object = b"blob " + str(len(data)).encode("ascii") + bytes([0]) + data
+actual = hashlib.sha1(git_object).hexdigest()
+if actual != expected:
+    raise SystemExit(f"Club Soda wallpaper Git blob mismatch: expected {expected}, got {actual}")
+print("CitronOS Club Soda wallpaper: pinned Git blob verified")
+PY
 
 mkdir -p "$output_dir"
 output_dir="$(cd -- "$output_dir" && pwd)"
@@ -207,6 +223,22 @@ else
   install -m 0644 "$theme_plist" "$theme_destination"
 fi
 
+# Ship the original, credited Club Soda artwork as a native desktop picture.
+# PureDarwin's loginwindow and Dock read each account's org.puredarwin.Dock
+# preferences; this helper fills only missing wallpaper/accent keys.
+desktop_pictures="$mount_point/System/Library/Desktop Pictures"
+mkdir -p "$desktop_pictures"
+wallpaper_destination="$desktop_pictures/Club Soda.jpg"
+if [[ -e "$wallpaper_destination" ]]; then
+  if ! cmp -s "$wallpaper_source" "$wallpaper_destination"; then
+    echo "error: base image already contains a different Club Soda.jpg; refusing to overwrite it" >&2
+    exit 1
+  fi
+else
+  install -m 0644 "$wallpaper_source" "$wallpaper_destination"
+fi
+python3 -I "$script_dir/configure-first-boot.py" --root "$mount_point"
+
 metadata_dir="$mount_point/Library/Application Support/CitronOS"
 mkdir -p "$metadata_dir"
 cat > "$metadata_dir/Edition.plist" <<'PLIST'
@@ -272,6 +304,13 @@ data = {
         "edition": "Darwin",
         "theme": "Library/Themes/Default.theme/Info.plist",
         "theme_sha256": theme_sha,
+        "wallpaper": "System/Library/Desktop Pictures/Club Soda.jpg",
+        "wallpaper_git_blob_sha1": "a859707febc29c9d75434826174cfe6bcc4644f2",
+        "first_login_defaults": {
+            "desktop_picture": "Club Soda",
+            "appearance_accent": "citron-green",
+            "only_fill_missing_preferences": True,
+        },
     },
     "artifact": {
         "filename": os.path.basename(image),
@@ -293,4 +332,5 @@ echo "  Image:    $compressed_image"
 echo "  SHA-256:  $output_sha"
 echo "  Manifest: $manifest"
 echo
-echo "This is a themed PureDarwin base image, not yet a complete CitronOS desktop port."
+echo "Included: CitronOS AppKit theme, Club Soda wallpaper, and non-destructive first-login appearance defaults."
+echo "The native desktop shell and first-party application ports remain in development."

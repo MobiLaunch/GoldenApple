@@ -6,18 +6,18 @@ The goal is to carry Citron's own design system, applications, services, and fir
 
 ## Status
 
-**First image pipeline implemented — generating the first CitronOS Darwin artifact.**
+**The first signed-base Darwin image builds successfully in CI.** The developer has confirmed that the image reaches PureDarwin's login screen in VirtualBox after enabling UEFI. The latest theme/image still needs visual acceptance in the VM.
 
 - [x] Preserve the complete CitronOS source tree as the porting baseline.
-- [x] Add a first AppKit theme using documented PureDarwin theme keys.
+- [x] Add a vibrant AppKit Liquid Glass theme using documented PureDarwin theme keys.
 - [x] Add a safe user/system theme installer that validates the plist and backs up an existing theme.
-- [x] Pin the signed PureDarwin 2026.12.1 x86_64 Wayland image and its checksum.
-- [x] Add a builder that verifies the release signature, patches a copy, and emits a compressed disk image.
-- [x] Add a branch-triggered GitHub Actions image build and QEMU runner helper.
-- [ ] Finish the first CI image build and inspect its artifact.
-- [ ] Boot and visually inspect the theme on the actual desktop.
-- [ ] Add a Darwin service/platform adapter layer.
-- [ ] Port the shell and first-party applications incrementally.
+- [x] Pin and verify the signed PureDarwin 2026.12.1 x86_64 Wayland image.
+- [x] Add a reproducible image builder and QEMU runner helper.
+- [x] Ship the credited Club Soda wallpaper and seed only missing per-user wallpaper/accent defaults.
+- [x] Build and publish the Darwin VM disk image through GitHub Actions.
+- [ ] Visually accept the latest theme and first-login appearance in the VM.
+- [ ] Add the Darwin service/platform adapter layer.
+- [ ] Port the CitronOS shell and first-party applications incrementally.
 
 Nothing in this directory claims that the image, hardware support, or application ports are complete.
 
@@ -66,7 +66,7 @@ On a Linux host with root access, `curl`, `openssh-client`, `zstd`, `e2fsprogs`,
 sudo bash distro/darwin/build-image.sh
 ```
 
-The script creates a separate copy, mounts the ext4 root partition, installs the CitronOS theme under `/Library/Themes/Default.theme/Info.plist`, adds edition metadata, and emits a compressed image plus a checksum and provenance manifest.
+The script creates a separate copy, mounts the ext4 root partition, installs the CitronOS theme under `/Library/Themes/Default.theme/Info.plist`, adds `Club Soda.jpg` to PureDarwin's desktop-picture catalog, and seeds missing wallpaper/accent keys in existing local user records. Explicitly saved user preferences are never replaced. It then adds edition metadata and emits a compressed image plus a checksum and provenance manifest.
 
 To choose output and work directories:
 
@@ -102,13 +102,13 @@ The build is also wired to [CitronOS Darwin image CI](https://github.com/MobiLau
 The first theme carries forward Citron's existing design decisions:
 
 - SF-inspired, compact typography hierarchy, with Inter as the initial documented AppKit font fallback.
-- Apple-style blue accent, matching the current Citron token palette.
-- 22 pt window corners, 26 pt Dock corners, 14 pt menu surfaces.
-- Restrained translucent menu bar and Dock surfaces, fine borders, soft shadows, and brief state transitions.
-- Light and dark appearance values.
-- Readability and native accessibility behavior take priority over decorative blur.
+- Citron lime as the primary accent and aqua as the secondary system/link color, with supporting spectrum colors in the wider design system.
+- The original, credited Club Soda oil-bubble wallpaper as the desktop and login background.
+- 22 pt window corners, 28 pt Dock corners, 18 pt menu panels, translucent surfaces, fine specular borders, layered shadows and subtle accent glow.
+- Light and dark appearance values, with first-login defaults applied only when the user has not already saved a choice.
+- Readability and native accessibility behavior take priority over decorative effects.
 
-PureDarwin's theme engine can style AppKit windows and controls, the menu bar, Dock, Finder, fonts, colors, radii, fills, gradients, shadows, opacity, and state transitions. It does not automatically skin every application: upstream notes that some applications draw parts of their UI with fixed colors, and the feature is still incomplete. Treat this as a first native skin, not the final Liquid Glass shell.
+PureDarwin's theme engine can style AppKit windows and controls, the menu bar, Dock, Finder, fonts, colors, radii, fills, gradients, shadows, window blur, opacity, and state transitions. It does not automatically skin every application: upstream notes that some applications draw parts of their UI with fixed colors, and the feature is still incomplete. Treat this as the first native visual layer, not the final CitronOS shell.
 
 ### Install the bootstrap theme
 

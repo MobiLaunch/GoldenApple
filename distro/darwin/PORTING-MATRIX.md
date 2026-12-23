@@ -10,6 +10,7 @@ This is the initial engineering map from the current CitronOS 4.0 Club Soda sour
 | Display session | Hyprland + Quickshell | PureDarwin Argon desktop on `neuswc` | Verify upstream first |
 | Desktop UI | QML / Quickshell | Native AppKit/Argon integration first; evaluate Qt only after a real build | Unverified |
 | Window effects | HyprGlass + Hyprland | Supported AppKit theme effects and compositor capabilities | Partial; no assumed one-to-one mapping |
+| Branding and first-login appearance | Shared Citron design tokens and Club Soda artwork | AppKit theme bundle, system desktop-picture catalog, per-user Dock/GlobalPreferences | Theme + wallpaper shipped; missing defaults seeded without overwriting saved user choices |
 | System services | systemd user services and Linux daemons | launchd jobs and Darwin-native services | Port required |
 | IPC and settings | D-Bus, GSettings, Linux desktop portals | XPC / CoreFoundation / native preferences where available | Port required |
 | Networking | NetworkManager / `nmcli` | Darwin network interfaces and available native frameworks | Port required |
@@ -17,7 +18,7 @@ This is the initial engineering map from the current CitronOS 4.0 Club Soda sour
 | Storage | udisks, Linux block devices, pacman | Darwin disk and filesystem APIs supplied by the base | Port required |
 | Audio | PipeWire / WirePlumber | Verify PureDarwin audio stack and available APIs | Port required |
 | Packaging | pacman, AUR, Flatpak | New package format and signed image/update pipeline | Design required |
-| Login and setup | SDDM, systemd, account helper | PureDarwin login flow plus Citron first-run assistant | Port required |
+| Login and setup | SDDM, systemd, account helper | PureDarwin login flow plus Citron first-run assistant | Existing login retained; wallpaper/accent defaults seeded; Citron setup assistant not yet ported |
 | Boot and image | Archiso | Signed PureDarwin release image + CitronOS overlay | Builder and CI workflow added; first artifact pending |
 
 ## Reuse candidates

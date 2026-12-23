@@ -34,9 +34,10 @@ jobs:
       - name: Validate theme and build scripts
         run: |
           python3 -I distro/darwin/tests/validate-theme.py
+          python3 -I distro/darwin/tests/test_first_boot.py
           bash -n distro/darwin/build-image.sh
           bash -n distro/darwin/boot-vm.sh
-          python3 -m py_compile distro/darwin/tests/validate-theme.py
+          python3 -m py_compile distro/darwin/configure-first-boot.py distro/darwin/tests/validate-theme.py distro/darwin/tests/test_first_boot.py
 
       - name: Build CitronOS Darwin disk image
         run: |

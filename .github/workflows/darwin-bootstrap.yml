@@ -29,3 +29,9 @@ jobs:
 
       - name: Validate plist against documented PureDarwin theme keys
         run: python3 -I distro/darwin/tests/validate-theme.py
+
+      - name: Test non-destructive first-login defaults
+        run: python3 -I distro/darwin/tests/test_first_boot.py
+
+      - name: Check image builder syntax
+        run: bash -n distro/darwin/build-image.sh
