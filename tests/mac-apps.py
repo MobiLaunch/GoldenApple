@@ -269,7 +269,7 @@ class MacApps(unittest.TestCase):
         shadow.mkdir(exist_ok=True)
         for d in ("/usr/bin", "/bin"):
             for f in Path(d).iterdir():
-                if f.name not in ("7z", "7zz", "7za", "7zr") and not (shadow / f.name).exists():
+                if f.name not in ("7z", "7zz", "7za", "7zr") and not os.path.lexists(shadow / f.name):
                     (shadow / f.name).symlink_to(f)
         return f"{self.bin}:{shadow}"
 
