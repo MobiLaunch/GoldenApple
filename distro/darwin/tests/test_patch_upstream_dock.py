@@ -52,7 +52,7 @@ class DockPatcherTests(unittest.TestCase):
             self.assertIn('@"CitronApplications" retain', updated)
             self.assertIn('openFile:item->path withApplication:', updated)
             self.assertIn('menuItem(menu, NSLocalizedString(@"Open", @""), @selector(openItem:)', updated)
-            self.assertIn('@"Applications" ])', updated)
+            self.assertIn('@"/Applications" ])', updated)
             self.assertIn('"Applications" = "Applications";', strings.read_text(encoding="utf-8"))
             self.assertEqual((resources / "applications.svg").read_text(), icon.read_text())
 
