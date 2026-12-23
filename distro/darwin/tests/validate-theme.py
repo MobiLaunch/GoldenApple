@@ -17,8 +17,7 @@ ROOT_KEYS = {
 }
 
 METRIC_KEYS = {
-    "windowTitleBarHeight", "windowUnifiedTitleBarHeight",
-    "windowCompactTitleBarHeight", "windowCornerRadius",
+    "windowTitleBarHeight", "windowCornerRadius",
     "sheetCornerRadius", "sheetCentred", "windowControlDiameter",
     "windowControlSpacing", "windowControlInset", "windowControlInsetUnified",
     "windowControlInsetCompact", "windowUnifiedTitleX", "windowCompactTitleX",
