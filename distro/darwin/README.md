@@ -6,16 +6,18 @@ The goal is to carry Citron's own design system, applications, services, and fir
 
 ## Status
 
-**Bootstrap stage — not yet a bootable CitronOS image.**
+**First image pipeline implemented — generating the first CitronOS Darwin artifact.**
 
 - [x] Preserve the complete CitronOS source tree as the porting baseline.
 - [x] Add a first AppKit theme using documented PureDarwin theme keys.
 - [x] Add a safe user/system theme installer that validates the plist and backs up an existing theme.
-- [ ] Boot the upstream PureDarwin image in QEMU and record the baseline.
-- [ ] Verify the theme against the actual 2026.12.1 desktop.
+- [x] Pin the signed PureDarwin 2026.12.1 x86_64 Wayland image and its checksum.
+- [x] Add a builder that verifies the release signature, patches a copy, and emits a compressed disk image.
+- [x] Add a branch-triggered GitHub Actions image build and QEMU runner helper.
+- [ ] Finish the first CI image build and inspect its artifact.
+- [ ] Boot and visually inspect the theme on the actual desktop.
 - [ ] Add a Darwin service/platform adapter layer.
 - [ ] Port the shell and first-party applications incrementally.
-- [ ] Produce a reproducible CitronOS Darwin image and installer.
 
 Nothing in this directory claims that the image, hardware support, or application ports are complete.
 
@@ -53,6 +55,36 @@ nix build .#image-wayland
 For a VM, follow the upstream Getting Started guide and use its QEMU runner. A KVM-capable x86_64 host with `/dev/kvm` is recommended; without KVM, desktop boot can be very slow. For a prebuilt image, download the x86_64 `wayland` asset from the release page, verify the signed `SHA256SUMS` and image checksum using the upstream instructions, unpack it with `zstd`, and boot a disposable copy.
 
 Do not skip signature or checksum verification. Do not write the test image to a physical disk until the VM baseline is understood.
+
+## Build a CitronOS Darwin image
+
+The checked-in builder uses the official PureDarwin release image as its base. It verifies the signed `SHA256SUMS` with the pinned upstream release public key and checks the exact x86_64 Wayland image digest before changing anything.
+
+On a Linux host with root access, `curl`, `openssh-client`, `zstd`, `e2fsprogs`, `util-linux`, and Python 3:
+
+```sh
+sudo bash distro/darwin/build-image.sh
+```
+
+The script creates a separate copy, mounts the ext4 root partition, installs the CitronOS theme under `/Library/Themes/Default.theme/Info.plist`, adds edition metadata, and emits a compressed image plus a checksum and provenance manifest.
+
+To choose output and work directories:
+
+```sh
+sudo bash distro/darwin/build-image.sh \
+  --output-dir ./out/darwin \
+  --work-dir /var/tmp/citronos-darwin-build
+```
+
+To boot the resulting image using PureDarwin's pinned QEMU runner:
+
+```sh
+bash distro/darwin/boot-vm.sh out/darwin/CitronOS-Club-Soda-4.0-Darwin-2026.12.1-x86_64.img.zst
+```
+
+The VM helper decompresses a disposable copy. The original artifact remains unchanged. KVM is used when available; otherwise the helper falls back to QEMU software emulation.
+
+The build is also wired to [CitronOS Darwin image CI](https://github.com/MobiLaunch/GoldenApple/actions/workflows/darwin-image.yml), which uploads the image, checksum, and build manifest as a workflow artifact.
 
 ## CitronOS integration rules
 
