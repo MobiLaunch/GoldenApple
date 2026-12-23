@@ -23,6 +23,8 @@ MANAGED={
  "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak.png",
  "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak@2x.png",
  "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak-large.png",
+ "System/Library/CoreServices/Dock.app/Contents/MacOS/Dock",
+ "System/Library/CoreServices/Dock.app/Contents/Resources/applications.png",
  "Library/Application Support/CitronOS/Edition.plist",
  "etc/citronos-darwin-release",
  "usr/local/libexec/citronos-darwin-update.py",
@@ -31,7 +33,8 @@ MANAGED={
 EXECUTABLES={"usr/local/libexec/citronos-darwin-update.py","usr/local/bin/citronos-update", 
  "Applications/Settings.app/Contents/MacOS/Settings", 
  "Applications/.PDSettings.app/Contents/MacOS/pdsettings", 
- "Applications/.PDSettings.app/Contents/XPCServices/org.puredarwin.settings.system.xpc/Contents/MacOS/org.puredarwin.settings.system"}
+ "Applications/.PDSettings.app/Contents/XPCServices/org.puredarwin.settings.system.xpc/Contents/MacOS/org.puredarwin.settings.system",
+ "System/Library/CoreServices/Dock.app/Contents/MacOS/Dock"}
 ADOPT_EXISTING={
  "Applications/Settings.app/Contents/MacOS/Settings",
  "Applications/.PDSettings.app/Contents/MacOS/pdsettings",
@@ -39,6 +42,8 @@ ADOPT_EXISTING={
  "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak.png",
  "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak@2x.png",
  "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak-large.png",
+ "System/Library/CoreServices/Dock.app/Contents/MacOS/Dock",
+ "System/Library/CoreServices/Dock.app/Contents/Resources/applications.png",
 }
 COMMIT_RE=re.compile(r"^[0-9a-f]{40}$")
 TAG_RE=re.compile(r"^(darwin-edge|darwin-native)-([0-9a-f]{12})$")
@@ -257,9 +262,9 @@ def apply_update(manifest,files,root: Path=ROOT,yes: bool=False):
     for name,(payload,mode) in files.items():
         dest=safe_destination(root,name); new_hash=hashlib.sha256(payload).hexdigest()
         old_hash=previous.get(name)
-        # These are PureDarwin's stock Settings executables on images built
-        # before CitronOS adopted the native Settings integration. Replace
-        # that known upstream baseline once; later updates are hash-checked.
+        # These are known PureDarwin native app binaries and stock shell artwork
+        # on images built before CitronOS adopted its native Settings/Dock layer.
+        # Replace that upstream baseline once; later updates are hash-checked.
         adopting_upstream = name in ADOPT_EXISTING and not old_hash
         if dest.exists() and old and not adopting_upstream and (not old_hash or file_digest(dest) not in (old_hash,new_hash)):
             sidecar=Path(str(dest)+".citronos-new")

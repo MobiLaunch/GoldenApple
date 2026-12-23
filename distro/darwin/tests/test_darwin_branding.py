@@ -23,6 +23,8 @@ REQUIRED = [
     "usr/local/bin/citronos-update",
 ]
 NATIVE = [
+    "System/Library/CoreServices/Dock.app/Contents/MacOS/Dock",
+    "System/Library/CoreServices/Dock.app/Contents/Resources/applications.png",
     "Applications/Settings.app/Contents/MacOS/Settings",
     "Applications/.PDSettings.app/Contents/MacOS/pdsettings",
     "Applications/.PDSettings.app/Contents/XPCServices/org.puredarwin.settings.system.xpc/Contents/MacOS/org.puredarwin.settings.system",

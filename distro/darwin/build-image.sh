@@ -20,6 +20,7 @@ output_dir="$repo_root/out/darwin"
 work_dir=""
 keep_raw=0
 native_settings_dir=""
+native_dock_dir=""
 
 usage() {
   cat <<'EOF'
@@ -32,6 +33,7 @@ Options:
   --output-dir DIR  Directory for the finished image and manifest.
   --work-dir DIR    Retain downloads and intermediate images in DIR.
   --native-settings-dir DIR  Optional compiled PureDarwin Settings.app package output.
+  --native-dock-dir DIR      Optional compiled PureDarwin Dock.app package output.
   --keep-raw        Keep the uncompressed output .img beside the .img.zst.
   -h, --help        Show this help.
 
@@ -55,6 +57,11 @@ while [[ $# -gt 0 ]]; do
     --native-settings-dir)
       [[ $# -ge 2 ]] || { echo "error: --native-settings-dir needs a path" >&2; exit 2; }
       native_settings_dir="$2"
+      shift 2
+      ;;
+    --native-dock-dir)
+      [[ $# -ge 2 ]] || { echo "error: --native-dock-dir needs a path" >&2; exit 2; }
+      native_dock_dir="$2"
       shift 2
       ;;
     --keep-raw)
@@ -266,6 +273,17 @@ if [[ -n "$native_settings_dir" ]]; then
     install -D -m 0755 "$native_settings_dir/$relative" "$mount_point/$relative"
   done
 fi
+if [[ -n "$native_dock_dir" ]]; then
+  [[ -d "$native_dock_dir" ]] || { echo "error: native Dock output directory does not exist" >&2; exit 1; }
+  native_dock_dir="$(cd -- "$native_dock_dir" && pwd)"
+  dock_executable="System/Library/CoreServices/Dock.app/Contents/MacOS/Dock"
+  dock_icon="System/Library/CoreServices/Dock.app/Contents/Resources/applications.png"
+  [[ -f "$native_dock_dir/$dock_executable" && -f "$native_dock_dir/$dock_icon" ]] || {
+    echo "error: native Dock output is missing its executable or Applications icon" >&2; exit 1;
+  }
+  install -D -m 0755 "$native_dock_dir/$dock_executable" "$mount_point/$dock_executable"
+  install -D -m 0644 "$native_dock_dir/$dock_icon" "$mount_point/$dock_icon"
+fi
 
 metadata_dir="$mount_point/Library/Application Support/CitronOS"
 mkdir -p "$metadata_dir"
@@ -313,12 +331,12 @@ output_sha="$(sha256sum "$compressed_image" | cut -d ' ' -f 1)"
 printf '%s  %s\n' "$output_sha" "$(basename "$compressed_image")" > "$compressed_image.sha256"
 
 theme_sha="$(sha256sum "$theme_plist" | cut -d ' ' -f 1)"
-python3 - "$manifest" "$compressed_image" "$output_sha" "$theme_sha" <<'PY'
+python3 - "$manifest" "$compressed_image" "$output_sha" "$theme_sha" "$native_dock_dir" <<'PY'
 import json
 import os
 import sys
 
-manifest, image, image_sha, theme_sha = sys.argv[1:]
+manifest, image, image_sha, theme_sha, native_dock_dir = sys.argv[1:]
 data = {
     "distribution": "CitronOS Club Soda 4.0 Darwin Edition",
     "architecture": "x86_64",
@@ -350,6 +368,12 @@ data = {
         "sha256": image_sha,
     },
 }
+data["citronos"]["native_shell"] = {
+    "menu_bar_mark": "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak.png",
+}
+if native_dock_dir:
+    data["citronos"]["native_shell"]["dock_applications_tile"] = "System/Library/CoreServices/Dock.app/Contents/Resources/applications.png"
+
 with open(manifest, "w", encoding="utf-8") as stream:
     json.dump(data, stream, indent=2, sort_keys=True)
     stream.write("\n")
@@ -366,4 +390,5 @@ echo "  SHA-256:  $output_sha"
 echo "  Manifest: $manifest"
 echo
 echo "Included: CitronOS AppKit theme, Club Soda wallpaper, native MenuBar branding, and non-destructive first-login appearance defaults."
+if [[ -n "$native_dock_dir" ]]; then echo "Included: native Dock Applications launcher."; fi
 echo "The native desktop shell and first-party application ports remain in development."

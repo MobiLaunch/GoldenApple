@@ -39,7 +39,8 @@ jobs:
           python3 -I distro/darwin/tests/test_first_boot.py
           python3 -I distro/darwin/tests/test_update_agent.py
           python3 -I distro/darwin/tests/test_darwin_branding.py
-          python3 -m py_compile distro/darwin/update-agent.py distro/darwin/patch-upstream-settings.py distro/darwin/record-installed-state.py distro/darwin/tests/test_darwin_branding.py
+          python3 -I distro/darwin/tests/test_patch_upstream_dock.py
+          python3 -m py_compile distro/darwin/update-agent.py distro/darwin/patch-upstream-settings.py distro/darwin/patch-upstream-dock.py distro/darwin/record-installed-state.py distro/darwin/tests/test_darwin_branding.py distro/darwin/tests/test_patch_upstream_dock.py
 
       - name: Check image builder syntax
         run: bash -n distro/darwin/build-image.sh

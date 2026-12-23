@@ -6,7 +6,6 @@ import hashlib
 import json
 import os
 import re
-import stat
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,6 +16,8 @@ MANAGED = (
     "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak.png",
     "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak@2x.png",
     "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak-large.png",
+    "System/Library/CoreServices/Dock.app/Contents/MacOS/Dock",
+    "System/Library/CoreServices/Dock.app/Contents/Resources/applications.png",
     "Library/Application Support/CitronOS/Edition.plist",
     "etc/citronos-darwin-release",
     "usr/local/libexec/citronos-darwin-update.py",
@@ -66,15 +67,15 @@ def main() -> int:
     if missing:
         raise SystemExit("Missing required CitronOS-managed image files: " + ", ".join(missing))
 
-    native_paths = [p for p in MANAGED if p.startswith("Applications/")]
-    has_native_settings = all(p in files for p in native_paths)
+    native_paths = [p for p in MANAGED if p.startswith("Applications/") or p.startswith("System/Library/CoreServices/Dock.app/")]
+    has_native_payload = all(p in files for p in native_paths)
     state = {
         "format": 1,
         "product": "CitronOS Darwin",
         "version": args.version,
         "branch": args.branch,
         "commit": args.commit,
-        "tag": ("darwin-native-" if has_native_settings else "darwin-edge-") + args.commit[:12],
+        "tag": ("darwin-native-" if has_native_payload else "darwin-edge-") + args.commit[:12],
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "files": files,
     }

@@ -2,8 +2,8 @@
 set -Eeuo pipefail
 script_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
 repo_root="$(cd -- "$script_dir/../.." && pwd)"
-version="4.0"; branch="darwin/citronos"; commit=""; tag_prefix="darwin-edge"; output_dir="$repo_root/out/darwin-update"; native_settings_dir=""
-usage(){ echo "Usage: bash distro/darwin/make-update.sh --commit SHA [--tag-prefix darwin-edge|darwin-native] [--native-settings-dir DIR] [--branch NAME] [--version VERSION] [--output-dir DIR]"; }
+version="4.0"; branch="darwin/citronos"; commit=""; tag_prefix="darwin-edge"; output_dir="$repo_root/out/darwin-update"; native_settings_dir=""; native_dock_dir=""
+usage(){ echo "Usage: bash distro/darwin/make-update.sh --commit SHA [--tag-prefix darwin-edge|darwin-native] [--native-settings-dir DIR] [--native-dock-dir DIR] [--branch NAME] [--version VERSION] [--output-dir DIR]"; }
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --commit) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; commit="$2"; shift 2 ;;
@@ -11,6 +11,7 @@ while [[ $# -gt 0 ]]; do
     --version) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; version="$2"; shift 2 ;;
     --output-dir) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; output_dir="$2"; shift 2 ;;
     --native-settings-dir) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; native_settings_dir="$2"; shift 2 ;;
+    --native-dock-dir) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; native_dock_dir="$2"; shift 2 ;;
     --tag-prefix) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; tag_prefix="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) usage >&2; exit 2 ;;
@@ -21,6 +22,10 @@ done
 [[ "$version" =~ ^[0-9A-Za-z.-]{1,40}$ ]] || { echo "Invalid version." >&2; exit 1; }
 
 [[ "$tag_prefix" == "darwin-edge" || "$tag_prefix" == "darwin-native" ]] || { echo "Tag prefix must be darwin-edge or darwin-native." >&2; exit 1; }
+if [[ "$tag_prefix" == "darwin-edge" && ( -n "$native_settings_dir" || -n "$native_dock_dir" ) ]]; then
+  echo "The darwin-edge compatibility bundle must not contain native application payloads." >&2
+  exit 1
+fi
 native_files=(
   "Applications/Settings.app/Contents/MacOS/Settings"
   "Applications/.PDSettings.app/Contents/MacOS/pdsettings"
@@ -29,6 +34,21 @@ native_files=(
 if [[ "$tag_prefix" == "darwin-native" && -z "$native_settings_dir" ]]; then
   echo "The darwin-native bundle requires the compiled Settings app output." >&2
   exit 1
+fi
+if [[ "$tag_prefix" == "darwin-native" && -z "$native_dock_dir" ]]; then
+  echo "The darwin-native bundle requires the compiled Dock output." >&2
+  exit 1
+fi
+native_dock_files=(
+  "System/Library/CoreServices/Dock.app/Contents/MacOS/Dock"
+  "System/Library/CoreServices/Dock.app/Contents/Resources/applications.png"
+)
+if [[ -n "$native_dock_dir" ]]; then
+  [[ -d "$native_dock_dir" ]] || { echo "Native Dock output directory does not exist." >&2; exit 1; }
+  native_dock_dir="$(cd -- "$native_dock_dir" && pwd)"
+  for relative in "${native_dock_files[@]}"; do
+    [[ -f "$native_dock_dir/$relative" ]] || { echo "Native Dock build is missing: $relative" >&2; exit 1; }
+  done
 fi
 if [[ "$tag_prefix" == "darwin-native" ]]; then
   [[ -s "$script_dir/assets/citronos-menu-mark.svg" ]] || { echo "CitronOS menu mark is missing." >&2; exit 1; }
@@ -52,6 +72,10 @@ mkdir -p "$root/Library/Themes/Default.theme" "$root/System/Library/Desktop Pict
  "$root/System/Library/CoreServices/MenuBar.app/Contents/Resources"
 if [[ -n "$native_settings_dir" ]]; then
   for relative in "${native_files[@]}"; do install -D -m 0755 "$native_settings_dir/$relative" "$root/$relative"; done
+fi
+if [[ -n "$native_dock_dir" ]]; then
+  install -D -m 0755 "$native_dock_dir/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock" "$root/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock"
+  install -D -m 0644 "$native_dock_dir/System/Library/CoreServices/Dock.app/Contents/Resources/applications.png" "$root/System/Library/CoreServices/Dock.app/Contents/Resources/applications.png"
 fi
 if [[ "$tag_prefix" == "darwin-native" ]]; then
   resources="$root/System/Library/CoreServices/MenuBar.app/Contents/Resources"
@@ -92,7 +116,7 @@ python3 - "$root" "$archive" "$manifest" "$version" "$branch" "$commit" "$tag_pr
 import hashlib,json,pathlib,sys,tarfile
 root,archive,manifest,version,branch,commit,tag_prefix=sys.argv[1:8]; root=pathlib.Path(root); files=[]
 for p in sorted(x for x in root.rglob("*") if x.is_file()):
- rel=p.relative_to(root).as_posix(); mode=0o755 if rel in ("usr/local/libexec/citronos-darwin-update.py","usr/local/bin/citronos-update","Applications/Settings.app/Contents/MacOS/Settings","Applications/.PDSettings.app/Contents/MacOS/pdsettings","Applications/.PDSettings.app/Contents/XPCServices/org.puredarwin.settings.system.xpc/Contents/MacOS/org.puredarwin.settings.system") else 0o644
+ rel=p.relative_to(root).as_posix(); mode=0o755 if rel in ("usr/local/libexec/citronos-darwin-update.py","usr/local/bin/citronos-update","Applications/Settings.app/Contents/MacOS/Settings","Applications/.PDSettings.app/Contents/MacOS/pdsettings","Applications/.PDSettings.app/Contents/XPCServices/org.puredarwin.settings.system.xpc/Contents/MacOS/org.puredarwin.settings.system","System/Library/CoreServices/Dock.app/Contents/MacOS/Dock") else 0o644
  data=p.read_bytes(); files.append({"path":rel,"sha256":hashlib.sha256(data).hexdigest(),"size":len(data),"mode":mode})
 with tarfile.open(archive,"w:gz",format=tarfile.PAX_FORMAT) as tar:
  for item in files:

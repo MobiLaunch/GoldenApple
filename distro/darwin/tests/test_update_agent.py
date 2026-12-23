@@ -27,7 +27,7 @@ class Tests(unittest.TestCase):
    root=Path(tmp); update.apply_update(m,f,root,yes=True)
    self.assertEqual((root/THEME).read_bytes(),b"theme-v1")
    state=json.loads((root/update.STATE_REL).read_text()); self.assertEqual(state["commit"],COMMIT)
- def test_adopts_stock_settings_binaries_on_first_native_update(self):
+ def test_adopts_stock_native_apps_and_assets_on_first_native_update(self):
   m1,f1=make_payload(b"theme-v1")
   settings_paths=sorted(update.ADOPT_EXISTING)
   with tempfile.TemporaryDirectory() as tmp:
@@ -66,17 +66,20 @@ class Tests(unittest.TestCase):
   m["tag"]="darwin-native-"+COMMIT[:12]
   update.validate_manifest(m)
 
- def test_menu_bar_brand_assets_are_allowlisted(self):
+ def test_native_shell_assets_are_allowlisted(self):
   m,_=make_payload(b"theme")
   resources=(
    "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak.png",
    "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak@2x.png",
    "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak-large.png",
+   "System/Library/CoreServices/Dock.app/Contents/MacOS/Dock",
+   "System/Library/CoreServices/Dock.app/Contents/Resources/applications.png",
   )
   for path in resources:
    self.assertIn(path,update.MANAGED)
    data=b"citron-mark"
-   m["files"].append({"path":path,"sha256":hashlib.sha256(data).hexdigest(),"size":len(data),"mode":0o644})
+   mode=0o755 if path in update.EXECUTABLES else 0o644
+   m["files"].append({"path":path,"sha256":hashlib.sha256(data).hexdigest(),"size":len(data),"mode":mode})
   update.validate_manifest(m)
  def test_custom_theme_is_preserved(self):
   m,f=make_payload(b"theme-v1")
@@ -108,10 +111,10 @@ class Tests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as tmp,tempfile.TemporaryDirectory() as outside:
    root=Path(tmp); (root/"Library").symlink_to(outside,target_is_directory=True)
    with self.assertRaises(update.UpdateError): update.safe_destination(root,THEME)
- def test_managed_settings_executables_are_allowlisted(self):
+ def test_managed_native_executables_are_allowlisted(self):
   m,f=make_payload(b"theme")
   for path in update.EXECUTABLES:
-   if path.startswith("Applications/"):
+   if path.startswith(("Applications/","System/Library/CoreServices/Dock.app/")):
     m["files"].append({"path":path,"sha256":"1"*64,"size":10,"mode":0o755})
   update.validate_manifest(m)
  def test_status_is_atomic_json_for_settings(self):

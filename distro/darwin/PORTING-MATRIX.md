@@ -97,3 +97,4 @@ A port is not complete until it has:
 |---|---|---|
 | Native Settings integration | Implemented in source/build pipeline | AppKit Software Update pane; check, progress and admin-authorized install through PureDarwin's existing SecurityAgent helper. |
 | Native MenuBar branding | Implemented in image/update pipeline | CitronOS lime mark replaces the upstream MenuBar beak and About-panel artwork; existing MenuBar, status items, Lookout, and menu protocol remain native PureDarwin components. |
+| Native Dock Applications tile | Implemented in source/build pipeline | Adds a CitronOS-styled Applications tile that opens `/Applications` in Finder; existing Dock app management, magnification, running indicators, and menus remain native. |
