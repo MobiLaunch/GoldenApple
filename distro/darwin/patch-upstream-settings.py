@@ -147,23 +147,23 @@ run_citronos_update(const char *key, const char *value)
         '};')
 
     view = settings / "SettingsView.m"
-    replace_once(view, '#import "SettingsView.h"\\n',
-        '#import "SettingsView.h"\\n#import "CitronGlass.h"\\n')
+    replace_once(view, '#import "SettingsView.h"\n',
+        '#import "SettingsView.h"\n#import "CitronGlass.h"\n')
 
     # Settings cards and row actions share the Dock's native material renderer.
     replace_once(view,
-        '    [(darkNow() ? [NSColor colorWithCalibratedWhite:1 alpha:0.06] : rgba(80, 50, 30, 0.1)) setFill];\\n'
-        '    [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(box, -1, -1) xRadius:CARD_R + 1 yRadius:CARD_R + 1] fill];\\n'
-        '    [surface() setFill];\\n'
+        '    [(darkNow() ? [NSColor colorWithCalibratedWhite:1 alpha:0.06] : rgba(80, 50, 30, 0.1)) setFill];\n'
+        '    [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(box, -1, -1) xRadius:CARD_R + 1 yRadius:CARD_R + 1] fill];\n'
+        '    [surface() setFill];\n'
         '    [[NSBezierPath bezierPathWithRoundedRect:box xRadius:CARD_R yRadius:CARD_R] fill];',
         '    CitronGlassDrawSurface(box, darkNow(), CitronGlassMaterialRegular, 16.0, nil, NO);')
     replace_once(view,
-        '            [rgb(0xf0, 0xeb, 0xe6) setFill];\\n'
+        '            [rgb(0xf0, 0xeb, 0xe6) setFill];\n'
         '            NSRectFill(NSMakeRect(x + 12, ry, w - 24, 1));',
-        '            [(darkNow() ? rgba(255, 255, 255, 0.13) : rgba(48, 64, 40, 0.10)) setFill];\\n'
+        '            [(darkNow() ? rgba(255, 255, 255, 0.13) : rgba(48, 64, 40, 0.10)) setFill];\n'
         '            NSRectFill(NSMakeRect(x + 12, ry, w - 24, 1));')
     replace_once(view, '        drawCapsule(b, primary);',
-        '        CitronGlassDrawSurface(b, darkNow(), primary ? CitronGlassMaterialTinted : CitronGlassMaterialRegular,\\n'
+        '        CitronGlassDrawSurface(b, darkNow(), primary ? CitronGlassMaterialTinted : CitronGlassMaterialRegular,\n'
         '                              11.0, primary ? [accent() colorWithAlphaComponent:0.18] : nil, NO);')
     sections_anchor = (
         '                         @[ @\"session\", NSLocalizedString(@\"Session\", @\"\"), NSLocalizedString(@\"Compositor and windows\", @\"\"), @\"pref-software\" ] ] ],'
