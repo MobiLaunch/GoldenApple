@@ -16,6 +16,7 @@ MANAGED = (
     "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak.png",
     "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak@2x.png",
     "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak-large.png",
+    "System/Library/CoreServices/MenuBar.app/Contents/MacOS/MenuBar",
     "System/Library/CoreServices/Dock.app/Contents/MacOS/Dock",
     "System/Library/CoreServices/Dock.app/Contents/Resources/applications.png",
     "Library/Application Support/CitronOS/Edition.plist",
@@ -67,7 +68,7 @@ def main() -> int:
     if missing:
         raise SystemExit("Missing required CitronOS-managed image files: " + ", ".join(missing))
 
-    native_paths = [p for p in MANAGED if p.startswith("Applications/") or p.startswith("System/Library/CoreServices/Dock.app/")]
+    native_paths = [p for p in MANAGED if p.startswith("Applications/") or p.startswith(("System/Library/CoreServices/Dock.app/", "System/Library/CoreServices/MenuBar.app/"))]
     has_native_payload = all(p in files for p in native_paths)
     state = {
         "format": 1,

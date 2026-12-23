@@ -70,6 +70,7 @@ jobs:
           python3 -I distro/darwin/tests/validate-theme.py
           python3 -I distro/darwin/tests/test_first_boot.py
           python3 -I distro/darwin/tests/test_update_agent.py
+          python3 -I distro/darwin/tests/test_record_installed_state.py
           python3 -I distro/darwin/tests/test_darwin_branding.py
           python3 -I distro/darwin/tests/test_patch_upstream_dock.py
           python3 -I distro/darwin/tests/test_patch_upstream_settings.py
@@ -79,7 +80,7 @@ jobs:
           bash -n distro/darwin/make-update.sh
           bash -n distro/darwin/install-updater.sh
           bash -n distro/darwin/install-branding.sh
-          python3 -m py_compile distro/darwin/configure-first-boot.py distro/darwin/update-agent.py distro/darwin/patch-upstream-settings.py distro/darwin/patch-upstream-dock.py distro/darwin/patch-upstream-menubar.py distro/darwin/record-installed-state.py distro/darwin/tests/test_darwin_branding.py distro/darwin/tests/test_patch_upstream_dock.py distro/darwin/tests/test_patch_upstream_menubar.py distro/darwin/tests/validate-theme.py distro/darwin/tests/test_first_boot.py distro/darwin/tests/test_update_agent.py
+          python3 -m py_compile distro/darwin/configure-first-boot.py distro/darwin/update-agent.py distro/darwin/patch-upstream-settings.py distro/darwin/patch-upstream-dock.py distro/darwin/patch-upstream-menubar.py distro/darwin/record-installed-state.py distro/darwin/tests/test_record_installed_state.py distro/darwin/tests/test_darwin_branding.py distro/darwin/tests/test_patch_upstream_dock.py distro/darwin/tests/test_patch_upstream_menubar.py distro/darwin/tests/validate-theme.py distro/darwin/tests/test_first_boot.py distro/darwin/tests/test_update_agent.py
 
       - name: Build CitronOS Darwin disk image
         run: |
