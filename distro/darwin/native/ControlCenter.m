@@ -83,7 +83,7 @@ static NSString *ccOutputName(AudioDeviceID device)
     if (device == kAudioObjectUnknown)
         return NSLocalizedString(@"No output device", @"");
     AudioObjectPropertyAddress address = {
-        kAudioDevicePropertyName,
+        kAudioObjectPropertyName,
         kAudioObjectPropertyScopeGlobal,
         kAudioObjectPropertyElementMain
     };
