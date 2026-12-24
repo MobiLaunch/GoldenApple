@@ -68,7 +68,7 @@ jobs:
               status=$?
               echo "::error::$label native package build failed; last 240 log lines follow"
               tail -n 240 "$log"
-              drv="$(grep -Eo '/nix/store/[a-z0-9]{32}-[^[:space:]'"]+\\.drv' "$log" | tail -n 1 || true)"
+              drv="$(grep -Eo "/nix/store/[a-z0-9]{32}-[^[:space:]]+\\.drv" "$log" | tail -n 1 || true)"
               if [ -n "$drv" ]; then
                 derivation_log="$RUNNER_TEMP/$label-derivation.log"
                 echo "Fetching complete Nix derivation log for $drv"
