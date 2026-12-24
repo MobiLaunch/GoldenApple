@@ -26,6 +26,8 @@ NATIVE = (
     "Applications/.PDSettings.app/Contents/XPCServices/org.puredarwin.settings.system.xpc/Contents/MacOS/org.puredarwin.settings.system",
     "System/Library/CoreServices/Dock.app/Contents/MacOS/Dock",
     "System/Library/CoreServices/Dock.app/Contents/Resources/applications.png",
+    "System/Library/CoreServices/MenuBar.app/Contents/Resources/control-center.png",
+    "System/Library/CoreServices/MenuBar.app/Contents/Resources/control-center@2x.png",
     MENU_EXEC,
 )
 
