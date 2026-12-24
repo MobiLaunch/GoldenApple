@@ -72,6 +72,8 @@ class Tests(unittest.TestCase):
    "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak.png",
    "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak@2x.png",
    "System/Library/CoreServices/MenuBar.app/Contents/Resources/beak-large.png",
+   "System/Library/CoreServices/MenuBar.app/Contents/Resources/control-center.png",
+   "System/Library/CoreServices/MenuBar.app/Contents/Resources/control-center@2x.png",
    "System/Library/CoreServices/Dock.app/Contents/MacOS/Dock",
    "System/Library/CoreServices/Dock.app/Contents/Resources/applications.png",
    "System/Library/CoreServices/MenuBar.app/Contents/MacOS/MenuBar",
