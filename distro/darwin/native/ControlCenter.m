@@ -9,6 +9,7 @@
 #import "WiFiMenu.h"
 #import "SoundMenu.h"
 #import <CoreAudio/CoreAudio.h>
+#import <CoreFoundation/CoreFoundation.h>
 #import <dispatch/dispatch.h>
 
 #define CCWidth 344
