@@ -122,7 +122,7 @@ bash distro/darwin/boot-vm.sh out/darwin/CitronOS-Club-Soda-4.0-Darwin-2026.12.1
 
 The VM helper decompresses a disposable copy. The original artifact remains unchanged. KVM is used when available; otherwise the helper falls back to QEMU software emulation.
 
-The build is also wired to [CitronOS Darwin image CI](https://github.com/MobiLaunch/GoldenApple/actions/workflows/darwin-image.yml), which uploads the image, checksum, and build manifest as a workflow artifact.
+The build also runs the read-only platform probe against the mounted target root and publishes its report as platform-capabilities.json. The provenance manifest records the detected framework and utility paths. This report is inventory evidence, not proof that an API or device works. [CitronOS Darwin image CI](https://github.com/MobiLaunch/GoldenApple/actions/workflows/darwin-image.yml) uploads the image, checksum, manifest, and capability report together.
 
 ## CitronOS integration rules
 

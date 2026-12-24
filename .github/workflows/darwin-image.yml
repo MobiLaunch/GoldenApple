@@ -21,6 +21,7 @@ on:
       - "distro/darwin/theme/**"
       - "distro/darwin/assets/**"
       - "distro/darwin/vendor/**"
+      - "distro/darwin/platform_adapters/**"
       - "themes/wallpapers/club-soda.jpg"
   workflow_dispatch:
 
@@ -109,6 +110,7 @@ jobs:
           zstd --test ./*.img.zst
           sha256sum --check ./*.img.zst.sha256
           python3 -m json.tool build-manifest.json
+          python3 -m json.tool platform-capabilities.json
 
       - name: Upload CitronOS Darwin image
         uses: actions/upload-artifact@v4
@@ -118,6 +120,7 @@ jobs:
             out/darwin/*.img.zst
             out/darwin/*.img.zst.sha256
             out/darwin/build-manifest.json
+            out/darwin/platform-capabilities.json
           if-no-files-found: error
           compression-level: 0
           retention-days: 14

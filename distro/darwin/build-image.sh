@@ -196,6 +196,7 @@ base_image="$work_dir/puredarwin-base.img"
 raw_image="$output_dir/CitronOS-Club-Soda-4.0-Darwin-$RELEASE_VERSION-x86_64.img"
 compressed_image="$raw_image.zst"
 manifest="$output_dir/build-manifest.json"
+capability_report="$output_dir/platform-capabilities.json"
 
 echo "Unpacking the signed upstream disk image"
 zstd --decompress --stdout -- "$download_dir/$IMAGE_NAME" > "$base_image"
@@ -336,6 +337,23 @@ CITRONOS_BRANCH=$build_branch
 EOF
 chmod 0644 "$mount_point/etc/citronos-darwin-release"
 python3 -I "$script_dir/record-installed-state.py" --root "$mount_point" --version "4.0" --commit "$build_commit" --branch "$build_branch"
+
+# Capture the real capabilities present in the mounted target image. The probe
+# reads metadata and paths only; it never executes binaries from the image.
+python3 -I "$script_dir/platform_adapters/probe.py" --root "$mount_point" > "$capability_report"
+python3 -I - "$capability_report" <<'PY'
+import json
+import pathlib
+import sys
+
+path = pathlib.Path(sys.argv[1])
+report = json.loads(path.read_text(encoding="utf-8"))
+if not report.get("target_system_version"):
+    raise SystemExit("The mounted image did not expose SystemVersion.plist to the capability probe.")
+# Do not leak the temporary build mount path into a published artifact.
+report.pop("target_root", None)
+path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+PY
 sync
 umount "$mount_point"
 mounted=0
@@ -348,12 +366,12 @@ output_sha="$(sha256sum "$compressed_image" | cut -d ' ' -f 1)"
 printf '%s  %s\n' "$output_sha" "$(basename "$compressed_image")" > "$compressed_image.sha256"
 
 theme_sha="$(sha256sum "$theme_plist" | cut -d ' ' -f 1)"
-python3 - "$manifest" "$compressed_image" "$output_sha" "$theme_sha" "$native_dock_dir" "$native_menubar_dir" <<'PY'
+python3 - "$manifest" "$compressed_image" "$output_sha" "$theme_sha" "$native_dock_dir" "$native_menubar_dir" "$capability_report" <<'PY'
 import json
 import os
 import sys
 
-manifest, image, image_sha, theme_sha, native_dock_dir, native_menubar_dir = sys.argv[1:]
+manifest, image, image_sha, theme_sha, native_dock_dir, native_menubar_dir, capability_report = sys.argv[1:]
 data = {
     "distribution": "CitronOS Club Soda 4.0 Darwin Edition",
     "architecture": "x86_64",
@@ -393,6 +411,20 @@ if native_dock_dir:
 if native_menubar_dir:
     data["citronos"]["native_shell"]["native_menu_bar"] = "System/Library/CoreServices/MenuBar.app/Contents/MacOS/MenuBar"
 
+with open(capability_report, "r", encoding="utf-8") as stream:
+    capabilities = json.load(stream)
+data["platform_capabilities"] = {
+    "report": os.path.basename(capability_report),
+    "schema_version": capabilities.get("schema_version"),
+    "target_system_version": capabilities.get("target_system_version"),
+    "detected_frameworks": sorted(
+        name for name, value in capabilities.get("frameworks", {}).items() if value.get("present")
+    ),
+    "detected_commands": sorted(
+        name for name, value in capabilities.get("commands", {}).items() if value.get("present")
+    ),
+}
+
 with open(manifest, "w", encoding="utf-8") as stream:
     json.dump(data, stream, indent=2, sort_keys=True)
     stream.write("\n")
@@ -407,6 +439,7 @@ echo "CitronOS Darwin image built successfully:"
 echo "  Image:    $compressed_image"
 echo "  SHA-256:  $output_sha"
 echo "  Manifest: $manifest"
+echo "  Platform: $capability_report"
 echo
 echo "Included: CitronOS AppKit theme, Club Soda wallpaper, native MenuBar branding, and non-destructive first-login appearance defaults."
 if [[ -n "$native_dock_dir" ]]; then echo "Included: native Dock Applications launcher."; fi

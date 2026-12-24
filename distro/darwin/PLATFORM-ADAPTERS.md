@@ -16,6 +16,8 @@ The JSON report separates the host that runs the probe from the target root bein
 
 A present framework or utility means only that its path exists. It does not prove that an API is complete, a driver works, or a device is supported. The upstream maturity field is a documentation note, not a local runtime measurement. The probe deliberately does not advertise complete audio, Bluetooth, power, or sleep adapters.
 
+The image builder also runs this probe against the mounted target root before compression. It publishes a sanitized platform-capabilities.json beside the image and includes a summary in build-manifest.json, so the release records what was actually present in that built image. The temporary mount path is removed from the published report.
+
 The framework list and maturity notes are based on the PureDarwin 2026.12 release notes and status inventory:
 - https://puredarwin.org/handbook/release-notes/2026.12.html
 - https://puredarwin.org/handbook/status.html
