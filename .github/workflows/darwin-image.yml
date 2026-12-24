@@ -22,6 +22,7 @@ on:
       - "distro/darwin/assets/**"
       - "distro/darwin/vendor/**"
       - "distro/darwin/platform_adapters/**"
+      - ".github/workflows/darwin-image.yml"
       - "themes/wallpapers/club-soda.jpg"
   workflow_dispatch:
 
