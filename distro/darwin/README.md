@@ -87,7 +87,7 @@ On a Linux host with root access, `curl`, `openssh-client`, `zstd`, `e2fsprogs`,
 sudo bash distro/darwin/build-image.sh
 ```
 
-The script creates a separate copy, mounts the ext4 root partition, installs the CitronOS theme under `/Library/Themes/Default.theme/Info.plist`, adds `Club Soda.jpg` to PureDarwin's desktop-picture catalog, replaces the native MenuBar beak artwork with the CitronOS lime mark at 1x/2x/About sizes, and seeds missing wallpaper/accent keys in existing local user records. Explicitly saved user preferences are never replaced. It then adds edition metadata and emits a compressed image plus a checksum and provenance manifest.
+The script creates a separate copy, mounts the ext4 root partition, installs the CitronOS theme under `/Library/Themes/Default.theme/Info.plist`, adds `Club Soda.jpg` to PureDarwin's desktop-picture catalog, replaces the native MenuBar beak artwork with the CitronOS lime mark at 1x/2x/About sizes, adds a native Control Center status item with Wi-Fi power, network selection, mute and output-volume controls, and seeds missing wallpaper/accent keys in existing local user records. The Control Center uses the in-process PDWiFi/CoreAudio backends; network credentials stay in the upstream native join sheet rather than a subprocess argument. Explicitly saved user preferences are never replaced. It then adds edition metadata and emits a compressed image plus a checksum and provenance manifest.
 
 The CI build also cross-compiles the pinned PureDarwin AppKit Settings application with the CitronOS **Software Update** pane and the native Dock with its searchable **Launchpad** grid. It installs the Settings authorization helpers and Dock assets into the image. For the same native integration in a local build, prepare the pinned upstream source and build both derivations:
 
@@ -212,7 +212,7 @@ New images already include the updater. The one-time bootstrap is only needed on
 
 The Darwin edition now uses PureDarwin's native AppKit **Settings** application. Its **Software Update** pane checks the latest successfully built CitronOS Darwin release on GitHub, shows the installed build and update status, and offers an **Install Update** action. Installing asks for administrator authorization using PureDarwin's existing SecurityAgent flow; the privileged helper is restricted to one fixed updater command and never accepts a command or path from the UI.
 
-The update installs the CitronOS theme, wallpaper, edition metadata, updater, the native MenuBar brand mark, the patched Dock with its Applications tile, and the patched Settings app plus its two authorization-helper executables. The pane reads real progress written by the updater. Modified files remain in place and the new copy is saved beside them. The PureDarwin kernel and boot files remain outside this update channel.
+The update installs the CitronOS theme, wallpaper, edition metadata, updater, the native MenuBar brand mark and Liquid Glass Control Center, the patched Dock with its Applications tile, and the patched Settings app plus its two authorization-helper executables. The pane reads real progress written by the updater. Modified files remain in place and the new copy is saved beside them. The PureDarwin kernel and boot files remain outside this update channel.
 
 An existing image built before the native pane was added needs the one-time updater bootstrap, followed by one terminal update to install the new Settings binaries:
 
