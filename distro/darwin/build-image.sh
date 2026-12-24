@@ -352,7 +352,7 @@ if not report.get("target_system_version"):
     raise SystemExit("The mounted image did not expose SystemVersion.plist to the capability probe.")
 # Do not leak the temporary build mount path into a published artifact.
 report.pop("target_root", None)
-path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+path.write_text(json.dumps(report, indent=2, sort_keys=True) + chr(10), encoding="utf-8")
 PY
 sync
 umount "$mount_point"
