@@ -7,19 +7,19 @@ This is the initial engineering map from the current CitronOS 4.0 Club Soda sour
 | Area | Current CitronOS edition | Darwin edition direction | Status |
 |---|---|---|---|
 | Kernel and userland | Arch Linux | PureDarwin 2026.12.1 / XNU 25.5.0 | Pinned signed base image |
-| Display session | Hyprland + Quickshell | PureDarwin Argon desktop on `neuswc` | Verify upstream first |
+| Display session | Hyprland + Quickshell | PureDarwin Argon desktop on `neuswc` | Upstream x86_64 desktop is marked working; CitronOS image/theme visual acceptance remains pending |
 | Desktop UI | QML / Quickshell | Native AppKit/Argon integration first; evaluate Qt only after a real build | Unverified |
 | Window effects | HyprGlass + Hyprland | Supported AppKit theme effects and compositor capabilities | Partial; no assumed one-to-one mapping |
 | Branding and first-login appearance | Shared Citron design tokens and Club Soda artwork | AppKit theme bundle, system desktop-picture catalog, per-user Dock/GlobalPreferences | Theme + wallpaper shipped; missing defaults seeded without overwriting saved user choices |
 | System services | systemd user services and Linux daemons | launchd jobs and Darwin-native services | Initial scoped per-user launchd adapter; no CitronOS jobs registered yet |
 | IPC and settings | D-Bus, GSettings, Linux desktop portals | XPC / CoreFoundation / native preferences where available | Port required |
-| Networking | NetworkManager / `nmcli` | Darwin network interfaces and available native frameworks | Port required |
-| Bluetooth | BlueZ and Linux helpers | IOKit / available Bluetooth framework or driver support | Port required |
-| Storage | udisks, Linux block devices, pacman | Darwin disk and filesystem APIs supplied by the base | Port required |
-| Audio | PipeWire / WirePlumber | Verify PureDarwin audio stack and available APIs | Port required |
+| Networking | NetworkManager / `nmcli` | configd / IPConfiguration, SystemConfiguration, wifiutil, and native PDWiFiUI | Upstream DHCP/DNS/TCP and several Wi-Fi paths are marked working. Native Wi-Fi scan/status/join UI exists; CitronOS-owned service contracts, Ethernet/DNS/proxy controls, and target hardware verification remain open |
+| Bluetooth | BlueZ and Linux helpers | IOKit / available Bluetooth framework or driver support | Upstream BLE keyboards/mice are experimental and not release-validated; CitronOS integration remains unported |
+| Storage | udisks, Linux block devices, pacman | DiskArbitration, IOKit, and native filesystem APIs | Core frameworks are present upstream; CitronOS volume lifecycle, repair, permissions, and Files integration are not yet implemented/verified |
+| Audio | PipeWire / WirePlumber | CoreAudio HAL and PureDarwin Intel HDA driver | Upstream audio is marked working on Intel HDA controllers only; AMD/other HDA support is not complete. CitronOS audio-service contract and target-device verification remain open |
 | Packaging | pacman, AUR, Flatpak | New package format and signed image/update pipeline | Design required |
 | Login and setup | SDDM, systemd, account helper | PureDarwin login flow plus Citron first-run assistant | Existing login retained; wallpaper/accent defaults seeded; Citron setup assistant not yet ported |
-| Boot and image | Archiso | Signed PureDarwin release image + CitronOS overlay | Builder and CI workflow added; first artifact pending |
+| Boot and image | Archiso | Signed PureDarwin release image + CitronOS overlay | Signed-base builder and CI artifact verified; latest report-enabled image rebuild is running; VM visual acceptance remains pending |
 
 ## Reuse candidates
 
@@ -49,6 +49,18 @@ These are not Darwin dependencies and must not silently leak into the new editio
 - Linux-specific paths such as `/etc/skel`, `/usr/share`, `/usr/lib/systemd`, and `~/.config/hypr`.
 
 Do not replace these with guessed command names. Each platform adapter needs a documented API or a tested system utility.
+
+## Pinned upstream baseline (PureDarwin 2026.12.1)
+
+The official PureDarwin status page (https://puredarwin.org/handbook/status.html) describes the release baseline, not CitronOS feature completion:
+
+- Networking: DHCP, DNS and TCP clients work through configd/IPConfiguration; wifiutil and native MenuBar Wi-Fi controls are the supported Wi-Fi path. Driver support is hardware-specific.
+- Bluetooth: BLE keyboards and mice are experimental and were not release-validated.
+- Audio: Intel HDA audio works on Intel controllers; AMD and other HD Audio controllers are not covered by that working status.
+- Storage/frameworks: DiskArbitration and IOKit are present, but this does not provide CitronOS's full Storage/Files experience by itself.
+- Desktop: the x86_64 Argon desktop is marked working upstream; the CitronOS image still needs its own theme, first-login, and hardware acceptance.
+
+The wifiutil join command accepts a passphrase as a command-line argument. New CitronOS code must not wrap that credential path in a subprocess. Use the upstream in-process PDWiFiUI/pdwifi interface for credential entry, and preserve its native password sheet.
 
 ## Initial Darwin adapter baseline
 
