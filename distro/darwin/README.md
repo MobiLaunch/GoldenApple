@@ -18,10 +18,29 @@ The goal is to carry Citron's own design system, applications, services, and fir
 - [x] Ship the credited Club Soda wallpaper and seed only missing per-user wallpaper/accent defaults.
 - [x] Build and publish the Darwin VM disk image through GitHub Actions.
 - [ ] Visually accept the latest theme and first-login appearance in the VM.
-- [ ] Add the Darwin service/platform adapter layer.
+- [x] Add the initial read-only platform capability probe and scoped per-user launchd adapter.
+- [ ] Integrate independently verified network, storage, audio, power, and notification adapters.
 - [ ] Port the CitronOS shell and first-party applications incrementally.
 
 Nothing in this directory claims that the image, hardware support, or application ports are complete.
+
+## Platform adapter baseline
+
+The first reusable Darwin platform layer is in place. It is intentionally an inventory and a narrow service-management seam, not a claim that the operating system's services are fully ported.
+
+- The read-only capability probe reports framework and utility presence, upstream maturity notes, and the target SystemVersion.plist. It can inspect the booted system or a mounted image root without executing binaries from that target.
+- The per-user launchd adapter only accepts labels in the org.citronos.* namespace. Inspect and restart operations are pinned to the current non-root user's gui/<uid> domain. It does not target system daemons, other users, or arbitrary labels.
+- No CitronOS launch agents are registered or enabled by this change. The adapter is not yet wired into Settings or the desktop.
+
+See [PLATFORM-ADAPTERS.md](PLATFORM-ADAPTERS.md) for commands, usage, source references, limitations, and acceptance requirements.
+
+To inspect the running system:
+
+    python3 -I distro/darwin/platform_adapters/probe.py
+
+To inspect a mounted image without executing its binaries:
+
+    python3 -I distro/darwin/platform_adapters/probe.py --root /mnt/citronos-root
 
 ## Foundation
 

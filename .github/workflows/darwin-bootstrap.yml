@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   theme-contract:
-    name: Validate Darwin theme, updater and installer
+    name: Validate Darwin platform, theme, updater and installer
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -41,7 +41,9 @@ jobs:
           python3 -I distro/darwin/tests/test_record_installed_state.py
           python3 -I distro/darwin/tests/test_darwin_branding.py
           python3 -I distro/darwin/tests/test_patch_upstream_dock.py
-          python3 -m py_compile distro/darwin/update-agent.py distro/darwin/patch-upstream-settings.py distro/darwin/patch-upstream-dock.py distro/darwin/record-installed-state.py distro/darwin/tests/test_record_installed_state.py distro/darwin/tests/test_darwin_branding.py distro/darwin/tests/test_patch_upstream_dock.py
+          python3 -I distro/darwin/tests/test_launchd_adapter.py
+          python3 -I distro/darwin/tests/test_platform_probe.py
+          python3 -m py_compile distro/darwin/update-agent.py distro/darwin/patch-upstream-settings.py distro/darwin/patch-upstream-dock.py distro/darwin/record-installed-state.py distro/darwin/tests/test_record_installed_state.py distro/darwin/tests/test_darwin_branding.py distro/darwin/tests/test_patch_upstream_dock.py distro/darwin/platform_adapters/__init__.py distro/darwin/platform_adapters/launchd.py distro/darwin/platform_adapters/probe.py distro/darwin/tests/test_launchd_adapter.py distro/darwin/tests/test_platform_probe.py
 
       - name: Check image builder syntax
         run: bash -n distro/darwin/build-image.sh

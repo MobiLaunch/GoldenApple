@@ -11,7 +11,7 @@ This is the initial engineering map from the current CitronOS 4.0 Club Soda sour
 | Desktop UI | QML / Quickshell | Native AppKit/Argon integration first; evaluate Qt only after a real build | Unverified |
 | Window effects | HyprGlass + Hyprland | Supported AppKit theme effects and compositor capabilities | Partial; no assumed one-to-one mapping |
 | Branding and first-login appearance | Shared Citron design tokens and Club Soda artwork | AppKit theme bundle, system desktop-picture catalog, per-user Dock/GlobalPreferences | Theme + wallpaper shipped; missing defaults seeded without overwriting saved user choices |
-| System services | systemd user services and Linux daemons | launchd jobs and Darwin-native services | Port required |
+| System services | systemd user services and Linux daemons | launchd jobs and Darwin-native services | Initial scoped per-user launchd adapter; no CitronOS jobs registered yet |
 | IPC and settings | D-Bus, GSettings, Linux desktop portals | XPC / CoreFoundation / native preferences where available | Port required |
 | Networking | NetworkManager / `nmcli` | Darwin network interfaces and available native frameworks | Port required |
 | Bluetooth | BlueZ and Linux helpers | IOKit / available Bluetooth framework or driver support | Port required |
@@ -49,6 +49,16 @@ These are not Darwin dependencies and must not silently leak into the new editio
 - Linux-specific paths such as `/etc/skel`, `/usr/share`, `/usr/lib/systemd`, and `~/.config/hypr`.
 
 Do not replace these with guessed command names. Each platform adapter needs a documented API or a tested system utility.
+
+## Initial Darwin adapter baseline
+
+The initial source layer now includes a read-only inventory of known framework and utility presence plus a conservative launchd adapter for the current user's GUI domain. This establishes a platform boundary without claiming that any complete network, storage, audio, power, notification, account, or software-management service has been ported.
+
+The capability probe distinguishes the host running the probe from the target root being inspected. It does not execute target binaries and rejects paths that resolve outside a mounted image root. A framework marked present is evidence of an installed path only; it is not proof that its APIs are complete.
+
+The launchd adapter accepts only org.citronos.* labels, refuses root and cross-user operation, and pins inspect/restart requests to gui/<uid>. It does not create, load, enable, bootstrap, or register jobs. Before a CitronOS agent is added, its plist, permissions, ownership, lifecycle, logging, and clean-uninstall behavior need independent tests.
+
+See [PLATFORM-ADAPTERS.md](PLATFORM-ADAPTERS.md) for the implementation and source-backed constraints.
 
 ## Native integration seams
 

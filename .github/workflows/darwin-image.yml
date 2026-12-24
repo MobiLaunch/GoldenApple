@@ -5,9 +5,23 @@ on:
     branches:
       - "darwin/**"
     paths:
-      - "distro/darwin/**"
+      - "distro/darwin/build-image.sh"
+      - "distro/darwin/configure-first-boot.py"
+      - "distro/darwin/install-branding.sh"
+      - "distro/darwin/install-theme.sh"
+      - "distro/darwin/install-updater.sh"
+      - "distro/darwin/make-update.sh"
+      - "distro/darwin/update-agent.py"
+      - "distro/darwin/record-installed-state.py"
+      - "distro/darwin/citronos-update"
+      - "distro/darwin/patch-upstream-settings.py"
+      - "distro/darwin/patch-upstream-dock.py"
+      - "distro/darwin/patch-upstream-menubar.py"
+      - "distro/darwin/native/**"
+      - "distro/darwin/theme/**"
+      - "distro/darwin/assets/**"
+      - "distro/darwin/vendor/**"
       - "themes/wallpapers/club-soda.jpg"
-      - ".github/workflows/darwin-image.yml"
   workflow_dispatch:
 
 permissions:
@@ -65,7 +79,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             curl openssh-client zstd e2fsprogs util-linux python3 librsvg2-bin
 
-      - name: Validate theme and build scripts
+      - name: Validate Darwin platform, theme and image scripts
         run: |
           python3 -I distro/darwin/tests/validate-theme.py
           python3 -I distro/darwin/tests/test_first_boot.py
@@ -75,12 +89,14 @@ jobs:
           python3 -I distro/darwin/tests/test_patch_upstream_dock.py
           python3 -I distro/darwin/tests/test_patch_upstream_settings.py
           python3 -I distro/darwin/tests/test_patch_upstream_menubar.py
+          python3 -I distro/darwin/tests/test_launchd_adapter.py
+          python3 -I distro/darwin/tests/test_platform_probe.py
           bash -n distro/darwin/build-image.sh
           bash -n distro/darwin/boot-vm.sh
           bash -n distro/darwin/make-update.sh
           bash -n distro/darwin/install-updater.sh
           bash -n distro/darwin/install-branding.sh
-          python3 -m py_compile distro/darwin/configure-first-boot.py distro/darwin/update-agent.py distro/darwin/patch-upstream-settings.py distro/darwin/patch-upstream-dock.py distro/darwin/patch-upstream-menubar.py distro/darwin/record-installed-state.py distro/darwin/tests/test_record_installed_state.py distro/darwin/tests/test_darwin_branding.py distro/darwin/tests/test_patch_upstream_dock.py distro/darwin/tests/test_patch_upstream_menubar.py distro/darwin/tests/validate-theme.py distro/darwin/tests/test_first_boot.py distro/darwin/tests/test_update_agent.py
+          python3 -m py_compile distro/darwin/configure-first-boot.py distro/darwin/update-agent.py distro/darwin/patch-upstream-settings.py distro/darwin/patch-upstream-dock.py distro/darwin/patch-upstream-menubar.py distro/darwin/record-installed-state.py distro/darwin/tests/test_record_installed_state.py distro/darwin/tests/test_darwin_branding.py distro/darwin/tests/test_patch_upstream_dock.py distro/darwin/tests/test_patch_upstream_menubar.py distro/darwin/tests/validate-theme.py distro/darwin/tests/test_first_boot.py distro/darwin/tests/test_update_agent.py distro/darwin/platform_adapters/__init__.py distro/darwin/platform_adapters/launchd.py distro/darwin/platform_adapters/probe.py distro/darwin/tests/test_launchd_adapter.py distro/darwin/tests/test_platform_probe.py
 
       - name: Build CitronOS Darwin disk image
         run: |
