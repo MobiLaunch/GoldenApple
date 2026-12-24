@@ -12,6 +12,7 @@ class MenuBarGlassPatchTests(unittest.TestCase):
         self.assertIn('shutil.copyfile(glass_root / "CitronGlass.h", menubar / "CitronGlass.h")', patcher)
         self.assertIn('shutil.copyfile(glass_root / "CitronGlass.m", menubar / "CitronGlass.m")', patcher)
         self.assertIn('"src/Userspace/MenuBar/CitronGlass.m"', patcher)
+        self.assertIn('"src/Userspace/MenuBar/Resources/control-center.svg"', patcher)
         self.assertIn('MenuBarView.m CitronGlass.m ControlCenter.m AboutPanel.m', patcher)
 
     def test_wifi_sound_calendar_and_lookout_use_shared_material(self):

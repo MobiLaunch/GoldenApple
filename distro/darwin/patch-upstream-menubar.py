@@ -45,7 +45,8 @@ def main() -> None:
             "src/Userspace/MenuBar/CitronGlass.h",
             "src/Userspace/MenuBar/CitronGlass.m",
             "src/Userspace/MenuBar/ControlCenter.h",
-            "src/Userspace/MenuBar/ControlCenter.m"], check=True)
+            "src/Userspace/MenuBar/ControlCenter.m",
+            "src/Userspace/MenuBar/Resources/control-center.svg"], check=True)
 
     replace_once(nix_menubar,
         "for name in beak wifi volume search; do",
