@@ -59,7 +59,11 @@ if [[ -n "$native_menubar_dir" ]]; then
   [[ -d "$native_menubar_dir" ]] || { echo "Native MenuBar output directory does not exist." >&2; exit 1; }
   native_menubar_dir="$(cd -- "$native_menubar_dir" && pwd)"
   menubar_executable="System/Library/CoreServices/MenuBar.app/Contents/MacOS/MenuBar"
+  menubar_resources="System/Library/CoreServices/MenuBar.app/Contents/Resources"
   [[ -f "$native_menubar_dir/$menubar_executable" ]] || { echo "Native MenuBar build is missing: $menubar_executable" >&2; exit 1; }
+  for icon in control-center.png control-center@2x.png; do
+    [[ -s "$native_menubar_dir/$menubar_resources/$icon" ]] || { echo "Native MenuBar build is missing: $menubar_resources/$icon" >&2; exit 1; }
+  done
 fi
 if [[ "$tag_prefix" == "darwin-native" ]]; then
   [[ -s "$script_dir/assets/citronos-menu-mark.svg" ]] || { echo "CitronOS menu mark is missing." >&2; exit 1; }
@@ -90,6 +94,9 @@ if [[ -n "$native_dock_dir" ]]; then
 fi
 if [[ -n "$native_menubar_dir" ]]; then
   install -D -m 0755 "$native_menubar_dir/System/Library/CoreServices/MenuBar.app/Contents/MacOS/MenuBar" "$root/System/Library/CoreServices/MenuBar.app/Contents/MacOS/MenuBar"
+  for icon in control-center.png control-center@2x.png; do
+    install -D -m 0644 "$native_menubar_dir/System/Library/CoreServices/MenuBar.app/Contents/Resources/$icon" "$root/System/Library/CoreServices/MenuBar.app/Contents/Resources/$icon"
+  done
 fi
 if [[ "$tag_prefix" == "darwin-native" ]]; then
   resources="$root/System/Library/CoreServices/MenuBar.app/Contents/Resources"

@@ -299,7 +299,14 @@ if [[ -n "$native_menubar_dir" ]]; then
   [[ -d "$native_menubar_dir" ]] || { echo "error: native MenuBar output directory does not exist" >&2; exit 1; }
   native_menubar_dir="$(cd -- "$native_menubar_dir" && pwd)"
   menubar_executable="System/Library/CoreServices/MenuBar.app/Contents/MacOS/MenuBar"
+  menubar_resources="System/Library/CoreServices/MenuBar.app/Contents/Resources"
   [[ -f "$native_menubar_dir/$menubar_executable" ]] || { echo "error: native MenuBar executable is missing: $native_menubar_dir/$menubar_executable" >&2; exit 1; }
+  for icon in control-center.png control-center@2x.png; do
+    [[ -s "$native_menubar_dir/$menubar_resources/$icon" ]] || {
+      echo "error: native MenuBar Control Center icon is missing: $native_menubar_dir/$menubar_resources/$icon" >&2; exit 1;
+    }
+    install -D -m 0644 "$native_menubar_dir/$menubar_resources/$icon" "$mount_point/$menubar_resources/$icon"
+  done
   install -D -m 0755 "$native_menubar_dir/$menubar_executable" "$mount_point/$menubar_executable"
 fi
 
@@ -410,6 +417,10 @@ if native_dock_dir:
     data["citronos"]["native_shell"]["dock_applications_tile"] = "System/Library/CoreServices/Dock.app/Contents/Resources/applications.png"
 if native_menubar_dir:
     data["citronos"]["native_shell"]["native_menu_bar"] = "System/Library/CoreServices/MenuBar.app/Contents/MacOS/MenuBar"
+    data["citronos"]["native_shell"]["control_center_icons"] = [
+        "System/Library/CoreServices/MenuBar.app/Contents/Resources/control-center.png",
+        "System/Library/CoreServices/MenuBar.app/Contents/Resources/control-center@2x.png",
+    ]
 
 with open(capability_report, "r", encoding="utf-8") as stream:
     capabilities = json.load(stream)
