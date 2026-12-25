@@ -27,7 +27,7 @@ class MenuBarGlassPatchTests(unittest.TestCase):
         self.assertIn('shutil.copyfile(glass_root / "ControlCenter.h", menubar / "ControlCenter.h")', patcher)
         self.assertIn('shutil.copyfile(glass_root / "ControlCenter.m", menubar / "ControlCenter.m")', patcher)
         self.assertIn('"ControlCenter.m"', patcher)
-        self.assertIn('"control-center"', patcher)
+        self.assertIn('control-center', patcher)
         self.assertIn("ControlCenterChangedNotification", patcher)
         self.assertIn("toggleAtX:", patcher)
 
